@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
+import type { CatalogSort } from "./constants/catalog";
 
 export type Product = {
   id: number;
@@ -27,11 +28,9 @@ function plain<T>(row: unknown): T {
 // Todas las lecturas llaman a connection(): así no se congelan en el build
 // y el stock que ve el cliente siempre es el actual.
 
-export async function listProducts(opts: {
-  q?: string;
-  category?: string;
-} = {}): Promise<Product[]> {
-  await connection();
+type ProductFilter = { q?: string; category?: string };
+
+function whereClause(opts: ProductFilter): { sql: string; args: string[] } {
   const where: string[] = [];
   const args: string[] = [];
   if (opts.category) {
@@ -43,10 +42,46 @@ export async function listProducts(opts: {
     const like = `%${opts.q}%`;
     args.push(like, like, like);
   }
-  const sql = `SELECT ${COLUMNS} FROM products ${
-    where.length ? "WHERE " + where.join(" AND ") : ""
-  } ORDER BY featured DESC, created_at DESC, id DESC`;
-  return getDb().prepare(sql).all(...args).map((r) => plain<Product>(r));
+  return { sql: where.length ? "WHERE " + where.join(" AND ") : "", args };
+}
+
+const DEFAULT_ORDER = "featured DESC, created_at DESC, id DESC";
+
+// El id desempata, para que la paginación no repita ni salte productos con el mismo precio.
+const ORDER_BY: Record<CatalogSort, string> = {
+  "": DEFAULT_ORDER,
+  "precio-asc": "price_cents ASC, id ASC",
+  "precio-desc": "price_cents DESC, id DESC",
+};
+
+export async function listProducts(opts: ProductFilter = {}): Promise<Product[]> {
+  await connection();
+  const where = whereClause(opts);
+  const sql = `SELECT ${COLUMNS} FROM products ${where.sql} ORDER BY ${DEFAULT_ORDER}`;
+  return getDb().prepare(sql).all(...where.args).map((r) => plain<Product>(r));
+}
+
+/**
+ * Una página del catálogo. `page` empieza en 1; si pasa de la última, devuelve la última.
+ */
+export async function listProductsPage(
+  opts: ProductFilter & { sort: CatalogSort; page: number; pageSize: number },
+): Promise<{ products: Product[]; total: number; page: number; pageCount: number }> {
+  await connection();
+  const db = getDb();
+  const where = whereClause(opts);
+  const { n } = db
+    .prepare(`SELECT COUNT(*) AS n FROM products ${where.sql}`)
+    .get(...where.args) as { n: number };
+  const pageCount = Math.max(1, Math.ceil(n / opts.pageSize));
+  const page = Math.min(Math.max(1, opts.page), pageCount);
+  const products = db
+    .prepare(
+      `SELECT ${COLUMNS} FROM products ${where.sql} ORDER BY ${ORDER_BY[opts.sort]} LIMIT ? OFFSET ?`,
+    )
+    .all(...where.args, opts.pageSize, (page - 1) * opts.pageSize)
+    .map((r) => plain<Product>(r));
+  return { products, total: n, page, pageCount };
 }
 
 export async function listFeatured(limit = 4): Promise<Product[]> {

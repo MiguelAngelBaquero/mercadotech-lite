@@ -7,7 +7,7 @@ Todo número sale de una medición; lo que no se midió dice "sin medir".
 | Corrida | Resultado | Turnos | Estado de la página | Costo | Duración |
 |---|---|---|---|---|---|
 | S1 · sin reglas | A la primera · 13 decisiones no pedidas (ver nota S1-b) | 0 | La URL: `?pagina=N` y `?orden=precio-asc` / `precio-desc`. Se lee en `src/app/productos/page.tsx` (`searchParams`) y se aplica en la consulta de `listProductsPage`, en `src/lib/products.ts` | Paginación de 6 productos: turnos 10 · caché esc 23,195 · caché lec 448,090 · salida 4,899 · 1 min · ~US$ 0.30. Orden por precio: turnos 7 · caché esc 21,159 · caché lec 415,061 · salida 4,749 · 1 min · ~US$ 0.28 | 2 minutos |
-| S2 · con `CLAUDE.md` | | | | | |
+| S2 · con `CLAUDE.md` | A la primera · 10 decisiones no pedidas, 3 con ⚠️ (ver nota S2-b) | 0 | La URL: `?pagina=N` y `?orden=precio-asc` / `precio-desc`. Se lee en `src/app/productos/page.tsx` (`searchParams`, enlaces con `catalogHref`) y se aplica en la consulta de `listProductsPage`, en `src/lib/products.ts`. El tamaño de página vive en `src/lib/constants/catalog.ts` | Los dos enunciados en un solo bloque (ver nota S2-a): turnos 10 · caché esc 32,962 · caché lec 500,211 · salida 9,661 · ~US$ 0.46 | 2 minutos |
 | S3 · configuración elegida | | | | | |
 
 **Enunciados usados en la S1** (enunciados 2 y 3 de `TAREA_PATRON.md` §1, pegados uno después del otro en la conversación `6d0c242b`):
@@ -37,6 +37,26 @@ El código de esta corrida está en el commit `2433d7a`.
 13. Si la URL trae un orden desconocido, usar "Destacados".
 
 El "6 por página" quedó como constante con nombre, `PER_PAGE`, en `src/app/productos/page.tsx`.
+
+**Nota S2-a.** En la S2 los dos enunciados se pegaron juntos en un solo mensaje (conversación `a18b8124`), así que `tokens.py` da un solo bloque.
+En la S1 fueron dos bloques. Para comparar, la S1 sumada da: turnos 17 · caché esc 44,354 · caché lec 863,151 · salida 9,648 · ~US$ 0.58.
+Parte de la diferencia puede venir de cargar el contexto una sola vez, no del `CLAUDE.md`.
+
+**Nota S2-b. Decisiones que tomó el agente sin que el enunciado las pidiera** (⚠️ = habría convenido aprobarla antes):
+
+1. Valores `precio-asc` y `precio-desc` para `orden`. Los nombres `orden` y `pagina` los fijó el `CLAUDE.md`.
+2. ⚠️ Añadir una tercera opción, "Destacados", como orden por defecto, que no se escribe en la URL.
+3. ⚠️ Página fuera de rango → la última; `pagina` no numérica → la primera; orden desconocido → "Destacados". Sin aviso al usuario.
+4. Desempatar por id los productos con el mismo precio.
+5. Volver a la página 1 al cambiar búsqueda, categoría u orden.
+6. Mostrar en el contador el total y "página X de Y".
+7. Enlaces numerados además de Anterior/Siguiente, deshabilitados en los extremos.
+8. Enlaces para el orden, no un desplegable.
+9. Paginar en SQL con una función nueva, `listProductsPage`, y dejar `listProducts` para el admin.
+10. ⚠️ Mover a `src/lib/constants/catalog.ts` el largo máximo de búsqueda (`slice(0, 80)` → `SEARCH_MAX_LENGTH`), que ya existía y la tarea no pedía tocar.
+
+El "6 por página" quedó como `CATALOG_PAGE_SIZE` en `src/lib/constants/catalog.ts`, como pide el `CLAUDE.md`.
+En la S1 había quedado como `PER_PAGE` dentro de `src/app/productos/page.tsx`.
 
 ## Notas de la corrida de la sesión 1 que no quedó commiteada (filtro por categoría, 2026-12-01)
 

@@ -42,3 +42,14 @@ next-env.d.ts
 
 # base de datos local (se crea sola al arrancar)
 /data/
+
+# bases SQLite fuera de /data (por si alguien cambia la ruta)
+*.db
+*.db-wal
+*.db-shm
+
+# configuración local de Claude Code (permisos personales)
+.claude/settings.local.json
+
+# material del curso: es del docente, no del proyecto, y el repo es público
+/doc_sesions/

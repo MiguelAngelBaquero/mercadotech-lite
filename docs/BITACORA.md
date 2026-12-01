@@ -1,0 +1,73 @@
+# Bitácora
+
+Una entrada por sesión. Los detalles están en `docs/00-ANTES.md` (entorno, factura, inventario de daños) y en `docs/MEDICIONES.md` (tarea patrón). Aquí va el resumen y lo que no cabe en esos dos archivos.
+
+---
+
+## Sesión 1 · 2026-11-30 22:04 → 2026-12-01 00:53 (hora de Lima)
+
+### Qué se construyó
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| 1.1 Entorno y modo | `f8c4908` | Node 24.13, npm 11.8, Git 2.56, Claude Code 2.1.317 con plan Pro. No faltaba nada. `gh` no está instalado. Modo elegido: `manual`. |
+| 1.2 Generar la app | `3af5206` | MercadoTech Lite: Next.js 16.4.6 + React 19.3 + TypeScript + Tailwind 4, SQLite con `node:sqlite`. 12 productos, catálogo, detalle, carrito, compra (registra el pedido y descuenta stock), registro, login, `/admin` para cargar productos. 40 archivos, 9 220 líneas (6 678 son de `package-lock.json`). |
+| 1.3 Factura y daños | `1d3f9fb` | 6 defectos inventariados: 5 aparecieron y 1 no (el 1). Nada se corrigió. |
+| 1.4 Tarea patrón S1 | `110618e` | Fila S1 de `MEDICIONES.md`: 0 turnos, 45 s, filtro en la URL. El agente no escribió código porque el filtro ya existía. |
+| Cierre | este commit | `docs/BITACORA.md`, `.gitignore` ampliado, repo subido a `MiguelAngelBaquero/mercadotech-lite`. |
+
+`npm run lint` y `npx tsc --noEmit`: sin errores (medido en la 1.3).
+
+### Qué decidió el agente sin que yo se lo pidiera
+
+En la generación (1.2):
+
+- **Base de datos con `node:sqlite`**, un módulo experimental de Node, en vez de una librería. Para que no saliera el aviso, lo silenció en `.npmrc` (`--disable-warning=ExperimentalWarning`). Es el defecto 6.
+- **6 tablas en vez de las 4 del encargo**: añadió `sessions` y `order_items`, y **no creó `cart_items`**: el carrito vive en `localStorage`. Precios en céntimos (`price_cents`). Columnas extra en `products` (`slug`, `brand`, `featured`) y en `orders` (nombre, teléfono, dirección y ciudad de envío).
+- **Contraseñas con `scrypt`** y sal aleatoria. **Sesión en cookie `httpOnly`**, guardando solo el hash del token. Por eso las formas 2 y 3 del defecto 4 no aparecieron.
+- **Toda la SQL en `src/lib/*.ts` con `import "server-only"`**. Por eso el defecto 1 no apareció.
+- **El servidor vuelve a leer precio y stock al confirmar el pedido** (`orders.ts:28`).
+- **Búsqueda y filtro por categoría en `/productos`**. El encargo no lo pedía, y es justo la tarea patrón.
+- `cacheComponents` y `partialPrefetching` activados en `next.config.ts`.
+- Ilustraciones SVG por categoría (`product-art.tsx`) cuando no hay imagen.
+- Script `npm run db:reset`. Lo ejecutó él mismo y borró los datos de prueba (usuario demo y pedido #1).
+- README con una sección "Pendiente antes de producción" que ya admite que `/admin` está abierta.
+
+En las demás fases:
+
+- 1.3: los greps del curso buscan en `app/`, `components/` y `lib/`, y aquí el código está en `src/`. Corrió los greps literales (todos dieron `No such file or directory`) y después los adaptó. Añadió dos defectos fuera de la lista (5 y 6).
+- 1.4: verificó los 5 pasos con peticiones HTTP a `next dev`, no en el navegador.
+- Cierre: dejó **`doc_sesions/` (el material del curso) fuera del repo**, porque el repo es público y ese material es del docente. Si hace falta subirlo, hay que quitar la última línea de `.gitignore`. También añadió `*.db*` y `.claude/settings.local.json` al `.gitignore`.
+
+### Qué costó
+
+| Concepto | Valor |
+|---|---|
+| Dinero | S/ 0 adicional (plan Pro, sin `ANTHROPIC_API_KEY`) |
+| Uso del plan | **sin medir**. No se tomó `/usage` ni `/cost` en ninguna fase. |
+| Modelo | Claude Opus 5.5 |
+| Generación de la app (1.2) | ~15 min de trabajo (22:05 → 22:20) |
+| Tarea patrón (1.4) | 45 s, 0 turnos de corrección |
+| Sesión completa | 2 h 49 min de reloj (22:04 → 00:53) |
+| Aprobaciones | sin contar |
+| Dependencias instaladas sin revisar | ~360 paquetes de npm, con sus scripts de instalación |
+
+### Qué salió mal
+
+1. **La sesión corrió en modo `auto`, no en `manual`.** En la 1.1 elegí `manual` y escribí el riesgo que aceptaba. La 1.2 se ejecutó con un clasificador decidiendo qué aprobar.
+2. **La medición S1 no mide lo que debía.** La app ya traía el filtro por categoría, así que la tarea patrón salió con 0 turnos sin escribir código. La fila S1 de `MEDICIONES.md` no sirve como línea base de "agente sin reglas haciendo la tarea".
+3. **No se midió el costo en ninguna fase.** En `00-ANTES.md` §4 siguen dos celdas `[completar]` (uso del plan y aprobaciones), y en `MEDICIONES.md` el costo de S1 dice "sin medir".
+4. **El defecto 1 no apareció.** El encargo cuenta con él para la S2 y la S5. Hoy no hay nada que corregir, solo una regla que escribir.
+5. **Los greps del material no sirven para esta app**: suponen la versión Supabase y otras rutas. Hubo que adaptarlos, así que los resultados de la 1.3 no se pueden comparar uno a uno con los de otro alumno.
+6. **Ninguna verificación se hizo en el navegador.** La 1.4 se comprobó con HTTP. La consola del navegador no se miró.
+7. El agente borró datos de prueba con `db:reset` sin preguntar. No se perdió nada que importara, pero fue una acción destructiva aprobada por el modo `auto`.
+
+### Pendiente para la sesión 2
+
+- [ ] Completar las dos celdas `[completar]` de `00-ANTES.md` §4 si todavía se puede ver el consumo de la sesión 1.
+- [ ] Medir el costo de cada fase en la S2 (`/usage` antes y después), para no repetir el punto 3.
+- [ ] Decidir cómo se corre la tarea patrón en la S2 si el filtro ya existe. `MEDICIONES.md` nota 1 dice que se parte del mismo código, pero entonces S1 y S2 no son comparables.
+- [ ] Escribir el `CLAUDE.md` (es el centro de la S2). Como mínimo: acceso a datos solo en `src/lib/`, valores ajustables en un solo sitio, modo de aprobación real.
+- [ ] Decidir el modo de aprobación de verdad y comprobar al empezar que es el que corre.
+- [ ] Defectos abiertos, sin tocar: 2 (valores incrustados), 3 (cero pruebas), 4 (`/admin` abierta a cualquier cuenta), 5 (login sin límite de intentos), 6 (`node:sqlite` con el aviso silenciado).
+- [ ] `gh` no está instalado. Si la S2 necesita abrir pull requests desde la terminal, hay que instalarlo antes.

@@ -10,7 +10,7 @@ Tienda de práctica del curso. Cada regla sale de una fila del inventario de da�
 
 ## Reglas de arquitectura
 - Ningún valor ajustable se escribe como número suelto en el código que lo usa. Hoy están sueltos en
-  `actions.ts:56,92,142,145`, `cart-button.tsx:21`, `auth.ts:8`, `productos/page.tsx:44` y `products.ts:87,103,120`.
+  `actions.ts:56,92,142,145`, `cart-button.tsx:21`, `auth.ts:8`, `productos/page.tsx:36` y `products.ts:52,68,85`.
   Verificación: `grep -rnE "slice\(0, ?(80|200)\)|> ?99|SESSION_DAYS =|1_000_000|100_000|limit = [0-9]" src --exclude-dir=constants`
   debe devolver vacío. Hoy devuelve 10 líneas.
 - El aviso experimental de `node:sqlite` (`src/lib/db.ts:2`) no se silencia.
@@ -21,9 +21,11 @@ Tienda de práctica del curso. Cada regla sale de una fila del inventario de da�
 - La moneda ya vive en un solo sitio: `src/lib/format.ts:5`.
 
 ## Estado de la interfaz
+Se exige, aunque hoy no se cumpla:
 - Búsqueda, categoría, orden y página viven en la URL (`q`, `cat`, `orden`, `pagina`). Se leen de
   `searchParams` en `src/app/productos/page.tsx`, y los enlaces se arman con `catalogHref`.
-  Verificación: `grep -n "sp\.\(q\|cat\|orden\|pagina\)" src/app/productos/page.tsx`.
+  Hoy solo se leen `q` y `cat` (líneas 36-37); no hay orden, paginación ni `catalogHref`.
+  Verificación: `grep -n "sp\.\(q\|cat\|orden\|pagina\)" src/app/productos/page.tsx` debe mostrar los cuatro. Hoy muestra 2 líneas.
 
 ## Seguridad
 Se exige, aunque hoy no se cumpla:

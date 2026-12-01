@@ -1,7 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
-import type { SortId } from "./catalog";
 
 export type Product = {
   id: number;
@@ -28,9 +27,11 @@ function plain<T>(row: unknown): T {
 // Todas las lecturas llaman a connection(): así no se congelan en el build
 // y el stock que ve el cliente siempre es el actual.
 
-type ProductFilter = { q?: string; category?: string };
-
-function whereClause(opts: ProductFilter): { sql: string; args: string[] } {
+export async function listProducts(opts: {
+  q?: string;
+  category?: string;
+} = {}): Promise<Product[]> {
+  await connection();
   const where: string[] = [];
   const args: string[] = [];
   if (opts.category) {
@@ -42,38 +43,10 @@ function whereClause(opts: ProductFilter): { sql: string; args: string[] } {
     const like = `%${opts.q}%`;
     args.push(like, like, like);
   }
-  return { sql: where.length ? "WHERE " + where.join(" AND ") : "", args };
-}
-
-// Solo valores de esta tabla llegan al SQL; `id` desempata para que la
-// paginación sea estable entre páginas.
-const ORDER_BY: Record<SortId, string> = {
-  "": "featured DESC, created_at DESC, id DESC",
-  "precio-asc": "price_cents ASC, id ASC",
-  "precio-desc": "price_cents DESC, id DESC",
-};
-
-export async function listProducts(
-  opts: ProductFilter & { sort?: SortId; limit?: number; offset?: number } = {},
-): Promise<Product[]> {
-  await connection();
-  const where = whereClause(opts);
-  const args: (string | number)[] = [...where.args];
-  let sql = `SELECT ${COLUMNS} FROM products ${where.sql} ORDER BY ${ORDER_BY[opts.sort ?? ""]}`;
-  if (opts.limit !== undefined) {
-    sql += " LIMIT ? OFFSET ?";
-    args.push(opts.limit, opts.offset ?? 0);
-  }
+  const sql = `SELECT ${COLUMNS} FROM products ${
+    where.length ? "WHERE " + where.join(" AND ") : ""
+  } ORDER BY featured DESC, created_at DESC, id DESC`;
   return getDb().prepare(sql).all(...args).map((r) => plain<Product>(r));
-}
-
-export async function countProducts(opts: ProductFilter = {}): Promise<number> {
-  await connection();
-  const where = whereClause(opts);
-  const row = getDb()
-    .prepare(`SELECT COUNT(*) AS n FROM products ${where.sql}`)
-    .get(...where.args) as { n: number };
-  return Number(row.n);
 }
 
 export async function listFeatured(limit = 4): Promise<Product[]> {

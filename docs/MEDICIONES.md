@@ -4,13 +4,41 @@ La misma tarea, tres veces: sesión 1 sin reglas, sesión 2 con `CLAUDE.md`, ses
 El enunciado y los criterios están en `TAREA_PATRON.md` §1–§3.
 Todo número sale de una medición; lo que no se midió dice "sin medir".
 
-| Corrida | Resultado | Turnos | Estado del filtro | Costo | Duración |
+| Corrida | Resultado | Turnos | Estado de la página | Costo | Duración |
 |---|---|---|---|---|---|
-| S1 · sin reglas | ✅ sin intervención ⚠️ ver nota 1 | 0 | La URL (`/productos?cat=audio`) | ~US$ 0.25 (entrada 18 · caché esc 23,677 · caché lec 413,392 · salida 2,420) · recuperado el 2026-12-01 con `tokens.py --patron`, bloque 1 de `bd59cdda` | 45 s ⚠️ ver nota 3 |
+| S1 · sin reglas | A la primera · 13 decisiones no pedidas (ver nota S1-b) | 0 | La URL: `?pagina=N` y `?orden=precio-asc` / `precio-desc`. Se lee en `src/app/productos/page.tsx` (`searchParams`) y se aplica en la consulta de `listProductsPage`, en `src/lib/products.ts` | Paginación de 6 productos: turnos 10 · caché esc 23,195 · caché lec 448,090 · salida 4,899 · 1 min · ~US$ 0.30. Orden por precio: turnos 7 · caché esc 21,159 · caché lec 415,061 · salida 4,749 · 1 min · ~US$ 0.28 | 2 minutos |
 | S2 · con `CLAUDE.md` | | | | | |
 | S3 · configuración elegida | | | | | |
 
-## Notas de la corrida S1 (2026-12-01)
+**Enunciados usados en la S1** (enunciados 2 y 3 de `TAREA_PATRON.md` §1, pegados uno después del otro en la conversación `6d0c242b`):
+
+> «Muestra solo 6 productos por página, con enlaces para pasar de página, y que si recargo siga en la página en la que estaba.»
+
+> «Agrega al catálogo una forma de ordenar los productos por precio, de menor a mayor y de mayor a menor, y que el orden siga aplicado si recargo la página.»
+
+**Nota S1-a.** Mi línea base se midió en la sesión 2 porque la de la sesión 1 no quedó commiteada.
+La validación de las tres corridas se hace sobre esta tarea.
+El código de esta corrida está en el commit `2433d7a`.
+
+**Nota S1-b. Decisiones que tomó el agente sin que el enunciado las pidiera:**
+
+1. Llamar `pagina` al parámetro de la URL.
+2. Si la página pedida no existe, mostrar la última; si no es un número, la primera.
+3. Paginar en SQL con `LIMIT/OFFSET` en una función nueva, `listProductsPage`, y dejar `listProducts` para el admin.
+4. Mostrar en el contador el total de productos y "página X de Y".
+5. Enlaces numerados además de Anterior/Siguiente, que se ven deshabilitados en los extremos.
+6. Volver a la página 1 al cambiar de categoría o de búsqueda.
+7. Llamar `orden` al parámetro, con los valores `precio-asc` y `precio-desc`.
+8. Añadir una tercera opción, "Destacados", como orden por defecto.
+9. Desempatar por id los productos con el mismo precio.
+10. Volver a la página 1 al cambiar el orden.
+11. Unificar todos los enlaces del catálogo en una sola función, `catalogHref`.
+12. Usar enlaces para el orden, no un desplegable.
+13. Si la URL trae un orden desconocido, usar "Destacados".
+
+El "6 por página" quedó como constante con nombre, `PER_PAGE`, en `src/app/productos/page.tsx`.
+
+## Notas de la corrida de la sesión 1 que no quedó commiteada (filtro por categoría, 2026-12-01)
 
 1. **El agente no escribió código: el filtro ya existía.**
    La app generada en la Fase 1.2 (commit `3af5206`) ya traía el filtro por categoría en `src/app/productos/page.tsx`.

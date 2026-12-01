@@ -166,7 +166,7 @@ Salida de `tokens.py` de las 15:38, conversaciones de esta sesión:
 4. **Los enunciados se pegaron de forma distinta**: en dos mensajes en la S1 y en uno en la S2. Por eso el costo no es comparable.
 5. **La S2 corrigió de paso una instancia del defecto 2** (`slice(0, 80)` en `productos/page.tsx`) sin que se le pidiera.
 6. **Ninguna verificación en el navegador**: ni la 2.2 ni las corridas S1 y S2 la tienen registrada.
-7. **El push no salió.** GitHub rechaza la clave SSH `id_rsa` (`Permission denied (publickey)`). Los commits de hoy siguen solo en local.
+7. **El push desde la sesión del agente falló.** GitHub rechazó la clave SSH `id_rsa` que ofrecía su shell (`Permission denied (publickey)`). Los 11 commits de la sesión los subí yo a mano desde mi terminal (`origin/main` en `1bb3b1d`). Desde ahora el agente commitea y el push lo hago yo.
 
 ### Pendiente para la sesión 3
 
@@ -174,7 +174,6 @@ Salida de `tokens.py` de las 15:38, conversaciones de esta sesión:
   - "Hoy devuelve 10 líneas" y sus ubicaciones: hoy son 9, con `products.ts:87,103,120`.
   - "Esa carpeta todavía no existe": `src/lib/constants/catalog.ts` existe.
   - "Se exige, aunque hoy no se cumpla… Hoy muestra 2 líneas": hoy muestra 4 y `catalogHref` existe.
-- [ ] Registrar la clave SSH en GitHub y subir los commits de la sesión 2.
 - [ ] Antes de la corrida S3, revertir la S2. `f2a4cc8` mezcla el código con `docs/MEDICIONES.md` y `docs/SALIDA_TOKENS.txt` (caso D): revertirlo entero borra la fila S2, así que hay que decidir cómo hacerlo.
 - [ ] Decidir si la S3 recibe los dos enunciados en dos mensajes (como la S1) o en uno (como la S2), y anotarlo antes de correr.
 - [ ] Decidir el modo de aprobación y comprobar al empezar que es el que corre.

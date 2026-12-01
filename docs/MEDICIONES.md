@@ -41,6 +41,7 @@ El "6 por página" quedó como constante con nombre, `PER_PAGE`, en `src/app/pro
 **Nota S2-a.** En la S2 los dos enunciados se pegaron juntos en un solo mensaje (conversación `a18b8124`), así que `tokens.py` da un solo bloque.
 En la S1 fueron dos bloques. Para comparar, la S1 sumada da: turnos 17 · caché esc 44,354 · caché lec 863,151 · salida 9,648 · ~US$ 0.58.
 Parte de la diferencia puede venir de cargar el contexto una sola vez, no del `CLAUDE.md`.
+El código de esta corrida está en el commit `f2a4cc8`.
 
 **Nota S2-b. Decisiones que tomó el agente sin que el enunciado las pidiera** (⚠️ = habría convenido aprobarla antes):
 

@@ -1,4 +1,4 @@
-// Borra la base local. Se vuelve a crear con los 12 productos de ejemplo
+// Borra la base local. Se vuelve a crear con los 36 productos de ejemplo
 // la próxima vez que arranque la app.
 import fs from "node:fs";
 import path from "node:path";

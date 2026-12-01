@@ -20,7 +20,7 @@ npm run dev
 ```
 
 Abre http://localhost:3000. La primera vez se crea `data/mercadotech.db` con
-12 productos de ejemplo.
+36 productos de ejemplo.
 
 Para la demo conviene la versión optimizada:
 
@@ -41,7 +41,7 @@ npm run db:reset
 ```
 
 Borra la base (usuarios, pedidos y productos cargados). Se vuelve a crear con
-los 12 productos al arrancar.
+los 36 productos al arrancar.
 
 ## Páginas
 

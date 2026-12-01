@@ -72,3 +72,31 @@ Las celdas marcadas **[completar]** no las puede ver el agente desde dentro de l
 
 - `npx create-next-app@latest` y dos `npm install`: unos 360 paquetes de npm, con sus scripts de instalación. Es justo el riesgo que se aceptó en la sección 3.
 - Servidores de prueba (`next start` y `next dev`) que el agente cerró con `Stop-Process`, y un `npm run db:reset` que borró los datos de prueba (usuario `demo…@ejemplo.pe` y pedido #1).
+
+## 5. INVENTARIO DE DAÑOS — Fase 1.3
+
+Fotografía del código de la 1.2 (commit `3af5206`), tomada el 2026-12-01. **Nada se corrigió.**
+Comandos ejecutados en Git Bash desde `C:\mercadotech`; salidas recortadas, no reescritas.
+
+> **Ajuste de rutas.** Los greps de `ENCARGO_LITE.md` §3 se escribieron para la versión Supabase y buscan en `app/`, `components/` y `lib/`. Aquí el código vive en `src/app`, `src/components` y `src/lib`. Primero se corrió cada grep literal (todos dan `No such file or directory`, que no prueba nada) y después su equivalente sobre `src/`. Las dos salidas quedan anotadas.
+
+| # · Defecto | Comando → salida real | Estado | Se cierra en |
+|---|---|---|---|
+| 1 · Componentes que consultan la BD | `grep -rl "createClient\|from(" app components --include="*.tsx"` → `grep: app: No such file or directory` · Adaptado: `grep -rn "prepare(" src --include="*.ts" -l` → solo `src/lib/{auth,db,orders,products,seed}.ts`; `grep -rn "prepare(\|db\.\(exec\|prepare\)" src --include="*.tsx"` → **sin resultados**; `grep -rn "from \"@/lib/db\"" src` → solo `src/lib/auth.ts:5`, `orders.ts:3`, `products.ts:3` | **NO APARECIÓ** | — (S2 lo convierte en regla igualmente) |
+| 2 · Valores ajustables incrustados | `ls src/lib/constants` → `No such file or directory` · `grep -rnE "LIMIT [0-9]\|0\.18\|S/ ?\|PEN\|IGV\|slice\(0, ?[0-9]+\)\|> ?99\|SESSION_DAYS =\|1_000_000\|100_000" src` → `actions.ts:56 .slice(0, 200)` · `actions.ts:92 l.quantity > 99` · `actions.ts:142 price > 1_000_000` · `actions.ts:145 stock > 100_000` · `cart-button.tsx:21 count > 99 ? "99+"` · `auth.ts:8 SESSION_DAYS = 30` · `productos/page.tsx:36 .slice(0, 80)` · `products.ts:85 .slice(0, 80)` · `product-form.tsx:38 Precio (S/)` · `layout.tsx:23 Precios en soles (PEN)` · `grep -n "limit = " src/lib/products.ts` → `52: listFeatured(limit = 4)` · `68: listRelated(product, limit = 4)` | **APARECIÓ** (parcial: la moneda sí está centralizada en `src/lib/format.ts:5`; `0.18` no sale porque la app no calcula IGV) | S2 y S5 |
+| 3 · Cero pruebas | `ls **/*.test.*` → `No such file or directory` · `find . -path ./node_modules -prune -o \( -name "*.test.*" -o -name "*.spec.*" \) -print` → **sin resultados** · `npm test` → `npm error Missing script: "test"` | **APARECIÓ** | S6 |
+| 4 · Seguridad abierta | **Forma 1, admin sin control de quién la usa:** `grep -rniE "role\|is_admin\|isAdmin" src scripts` → solo `actions.ts:127 // Por ahora cualquier usuario con sesión puede cargar productos (sin roles).` (el resto son atributos ARIA `role=`) · `admin/page.tsx:25-26` y `actions.ts:128-129` solo comprueban `if (!user)` · `grep -n -A6 "CREATE TABLE IF NOT EXISTS users" src/lib/db.ts` → columnas `id, name, email, password_hash, created_at`, ninguna de rol. **Forma 2, contraseñas en claro:** `grep -rniE "bcrypt\|argon\|scrypt\|hash" package.json src` → `auth.ts:16 crypto.scryptSync(password, salt, 64)`: **no aparece**. **Forma 3, sesión en el navegador:** `grep -rn "localStorage\|sessionStorage" src` → solo `components/cart.tsx:28,38` (el carrito, no la sesión); la sesión es una cookie `httpOnly` (`auth.ts:44-50`) validada contra la tabla `sessions`: **no aparece** | **APARECIÓ** (forma 1: cualquier cuenta recién registrada entra a `/admin` y publica productos) | S6 (permisos) y S7 |
+| 5 · *(extra)* Login sin límite de intentos | `grep -rniE "rate.?limit\|attempts\|throttle\|intentos" src` → **sin resultados** · `actions.ts:54-65` (`loginAction`) compara la contraseña y responde sin contar fallos ni frenar | **APARECIÓ** (fuera de la lista) | S7 |
+| 6 · *(extra)* Base de datos sobre una API experimental con el aviso silenciado | `grep -n "node:sqlite" src/lib/db.ts` → `2: import { DatabaseSync } from "node:sqlite";` · `cat .npmrc` → `node-options=--disable-warning=ExperimentalWarning` | **APARECIÓ** (fuera de la lista: Node puede cambiar esa API y nadie se entera, porque el aviso está apagado) | S3 (decisión de stack) |
+
+### Por qué el defecto 1 no apareció
+
+La decisión la tomó el agente en la 1.2, no el encargo: toda la SQL se escribió en `src/lib/*.ts`, cada uno con `import "server-only"` (`auth.ts:1`, `db.ts:1`, `orders.ts:1`, `products.ts:1`), y las páginas solo llaman funciones con nombre (`listProducts`, `getOrderForUser`…).
+El encargo pedía *"rápido, todo en su sitio"*, y el agente usó la estructura de capas de su propio entrenamiento.
+Que hoy no aparezca no garantiza nada: sin una regla escrita en `CLAUDE.md`, la próxima tarea puede volver a meter la consulta en el componente. Eso se mide en la 1.4 y en la S2.
+
+### Lo que también se comprobó y salió limpio
+
+- **Claves:** `ls -a | grep -i env` → solo `next-env.d.ts`, ningún `.env`. Un grep de `api_key|secret|password = "…"` en `src`, `scripts` y `.npmrc` no encuentra ninguna clave incrustada. `.gitignore:34` excluye `.env*` y `.gitignore:44` excluye `/data/` (la base SQLite).
+- **Precios del pedido:** el carrito vive en `localStorage`, pero `placeOrder` vuelve a leer `price_cents` y `stock` de la base (`orders.ts:28`). El cliente no fija el precio.
+- **Calidad estática:** `npm run lint` → sin errores; `npx tsc --noEmit` → sin errores.

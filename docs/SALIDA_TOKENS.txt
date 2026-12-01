@@ -1,0 +1,158 @@
+==============================================================================
+2026-12-01 01:23  ·  tokens.py
+==============================================================================
+Proyecto: C:\mercadotech
+Conversaciones en: C:\Users\migue\.claude\projects\c--mercadotech
+
+conversación turnos   entrada   caché esc   caché lec    salida        duración     ~USD
+----------------------------------------------------------------------------------------
+4b53c02d          4         8      14,057     160,421     1,917           4 min     0.14
+13e1fac6          5        10      14,813     210,169     2,182           4 min     0.16
+719b3a0d          7        16      19,668     324,071     2,689          10 min     0.22
+b6f4a81c         37        78      88,653   3,311,167    67,965          21 min     2.47
+c1bbfaeb         20        42      80,379   1,394,346    28,591          13 min     1.25
+a6866534         10        22      38,694     532,233     7,043          10 min     0.44
+823a84bd          6        12      20,356     252,471     1,984           1 min     0.19
+df604fd6          9        18      35,248     429,983     5,408           1 min     0.37
+e024fd6f          4         8      14,048     152,164     1,713           1 min     0.13
+cf7daeb6         15        34      46,232     766,784     8,580           7 min     0.56
+f03bb3c4          8        20      21,600     364,194     6,851           6 min     0.32
+77297127         65       138     309,669   7,216,665    73,725         112 min     4.47
+7487ec6f         13        28      36,720     702,107     8,267           4 min     0.49
+bd59cdda         21        50     108,549   1,779,852    11,694          29 min     1.13
+f6d07bd7         19        42      45,080   1,187,284    12,512           7 min     0.71
+88814ef6          9        22      47,962     486,841     8,251          17 min     0.50
+----------------------------------------------------------------------------------------
+TOTAL           252       548     941,728  19,270,752   249,372                    13.55
+
+Lo que hizo la caché: esos 19,270,752 tokens leídos costaron US$ 3.85.
+Sin caché, como entrada nueva, habrían costado US$ 77.08.
+
+Desglose de la conversación 88814ef6: un bloque por cada cosa que pediste.
+
+  Bloque 1 — 01:06 — "[ROL] Actúa como ingeniero que revisa el instrumental antes de un…"
+     configuración: opus-5-5 · medium
+     turnos 5 · entrada 10 · caché esc 31,352 · caché lec 227,226 · salida 5,369 · 1 min · US$ 0.31
+
+  Bloque 2 — 01:18 — "corre las comprobaciones 7 y 8"
+     configuración: opus-5-5 · medium
+     turnos 2 · entrada 6 · caché esc 2,343 · caché lec 123,553 · salida 1,808 · menos de 1 min · US$ 0.07
+
+  Bloque 3 — 01:22 — "[ROL] Actúa como quien reconstruye un dato perdido con la evidenc…"
+     configuración: opus-5-5 · medium
+     turnos 2 · entrada 6 · caché esc 14,267 · caché lec 136,062 · salida 1,074 · menos de 1 min · US$ 0.12
+
+  Los bloques suman el total de la fila de arriba.
+  A la tabla de MEDICIONES va el bloque de tu enunciado, no la conversación entera.
+  Desglose de otra conversación: python doc_sesions/sesion2/tokens.py --bloques <conversación>
+  Desglose de todas:             python doc_sesions/sesion2/tokens.py --bloques todas
+  Solo las corridas del patrón:  python doc_sesions/sesion2/tokens.py --patron
+
+Modelos: claude-opus-5-5
+La columna configuración dice con qué modelo y qué effort corrió cada bloque.
+Tarifas públicas consultadas el 2026-11-09; verifícalas si el número importa.
+
+==============================================================================
+2026-12-01 01:23  ·  tokens.py --patron
+==============================================================================
+Proyecto: C:\mercadotech
+Conversaciones en: C:\Users\migue\.claude\projects\c--mercadotech
+
+conversación turnos   entrada   caché esc   caché lec    salida        duración     ~USD
+----------------------------------------------------------------------------------------
+4b53c02d          4         8      14,057     160,421     1,917           4 min     0.14
+13e1fac6          5        10      14,813     210,169     2,182           4 min     0.16
+719b3a0d          7        16      19,668     324,071     2,689          10 min     0.22
+b6f4a81c         37        78      88,653   3,311,167    67,965          21 min     2.47
+c1bbfaeb         20        42      80,379   1,394,346    28,591          13 min     1.25
+a6866534         10        22      38,694     532,233     7,043          10 min     0.44
+823a84bd          6        12      20,356     252,471     1,984           1 min     0.19
+df604fd6          9        18      35,248     429,983     5,408           1 min     0.37
+e024fd6f          4         8      14,048     152,164     1,713           1 min     0.13
+cf7daeb6         15        34      46,232     766,784     8,580           7 min     0.56
+f03bb3c4          8        20      21,600     364,194     6,851           6 min     0.32
+77297127         65       138     309,669   7,216,665    73,725         112 min     4.47
+7487ec6f         13        28      36,720     702,107     8,267           4 min     0.49
+bd59cdda         21        50     108,549   1,779,852    11,694          29 min     1.13
+f6d07bd7         19        42      45,080   1,187,284    12,512           7 min     0.71
+88814ef6         10        24      49,945     566,604     8,601          17 min     0.54
+----------------------------------------------------------------------------------------
+TOTAL           253       550     943,711  19,350,515   249,722                    13.59
+
+Lo que hizo la caché: esos 19,350,515 tokens leídos costaron US$ 3.87.
+Sin caché, como entrada nueva, habrían costado US$ 77.40.
+
+Corridas de la tarea patrón en este proyecto
+
+  Enunciado 1 — "Agrega al catálogo un filtro por categoría. Que se pueda el…"
+    conversación   bloque            cuándo  configuración            turnos  entrada   caché esc   caché lec   salida       duración    ~USD
+    -----------------------------------------------------------------------------------------------------------------------------------------
+    719b3a0d            1  2026-11-11 20:04  opus-5-5 · medium             3        6      18,014     117,813    1,136 menos de 1 min    0.14
+    823a84bd            1  2026-11-30 20:56  opus-5-5 · medium             6       12      20,356     252,471    1,984          1 min    0.19
+    bd59cdda            1  2026-12-01 00:15  opus-5-5 · medium             9       18      23,677     413,392    2,420          1 min    0.25
+
+  Dentro de un grupo, la corrida más antigua es tu S1 y la siguiente tu S2.
+  Cada fila va tal cual a docs/MEDICIONES.md, con sus tokens y sus dólares.
+
+Modelos: claude-opus-5-5
+La columna configuración dice con qué modelo y qué effort corrió cada bloque.
+Tarifas públicas consultadas el 2026-11-09; verifícalas si el número importa.
+
+==============================================================================
+2026-12-01 01:23  ·  tokens.py --bloques 77297127
+==============================================================================
+Proyecto: C:\mercadotech
+Conversaciones en: C:\Users\migue\.claude\projects\c--mercadotech
+
+conversación turnos   entrada   caché esc   caché lec    salida        duración     ~USD
+----------------------------------------------------------------------------------------
+4b53c02d          4         8      14,057     160,421     1,917           4 min     0.14
+13e1fac6          5        10      14,813     210,169     2,182           4 min     0.16
+719b3a0d          7        16      19,668     324,071     2,689          10 min     0.22
+b6f4a81c         37        78      88,653   3,311,167    67,965          21 min     2.47
+c1bbfaeb         20        42      80,379   1,394,346    28,591          13 min     1.25
+a6866534         10        22      38,694     532,233     7,043          10 min     0.44
+823a84bd          6        12      20,356     252,471     1,984           1 min     0.19
+df604fd6          9        18      35,248     429,983     5,408           1 min     0.37
+e024fd6f          4         8      14,048     152,164     1,713           1 min     0.13
+cf7daeb6         15        34      46,232     766,784     8,580           7 min     0.56
+f03bb3c4          8        20      21,600     364,194     6,851           6 min     0.32
+77297127         65       138     309,669   7,216,665    73,725         112 min     4.47
+7487ec6f         13        28      36,720     702,107     8,267           4 min     0.49
+bd59cdda         21        50     108,549   1,779,852    11,694          29 min     1.13
+f6d07bd7         19        42      45,080   1,187,284    12,512           7 min     0.71
+88814ef6         10        24      49,945     566,604     8,601          17 min     0.54
+----------------------------------------------------------------------------------------
+TOTAL           253       550     943,711  19,350,515   249,722                    13.59
+
+Lo que hizo la caché: esos 19,350,515 tokens leídos costaron US$ 3.87.
+Sin caché, como entrada nueva, habrían costado US$ 77.40.
+
+Desglose de la conversación 77297127: un bloque por cada cosa que pediste.
+
+  Bloque 1 — 22:07 — "Necesito una tienda web para vender productos de tecnología. Que …"
+     configuración: opus-5-5 · medium
+     turnos 52 · entrada 104 · caché esc 113,466 · caché lec 5,275,956 · salida 62,805 · 13 min · US$ 2.88
+
+  Bloque 2 — 23:54 — "[OBJETIVO] Antes de cerrar: dime qué construiste, en qué archivos…"
+     configuración: opus-5-5 · medium
+     turnos 4 · entrada 10 · caché esc 122,169 · caché lec 459,655 · salida 6,036 · 1 min · US$ 0.82
+
+  Bloque 3 — 23:58 — "sí, haz el commit"
+     configuración: opus-5-5 · medium
+     turnos 3 · entrada 8 · caché esc 2,500 · caché lec 451,848 · salida 715 · menos de 1 min · US$ 0.12
+
+  Bloque 4 — 23:58 — "Quiero saber cuánto consumió ESTA conversación. Claude Code guard…"
+     configuración: opus-5-5 · medium
+     turnos 6 · entrada 16 · caché esc 71,534 · caché lec 1,029,206 · salida 4,169 · 1 min · US$ 0.65
+
+  Los bloques suman el total de la fila de arriba.
+  A la tabla de MEDICIONES va el bloque de tu enunciado, no la conversación entera.
+  Desglose de otra conversación: python doc_sesions/sesion2/tokens.py --bloques <conversación>
+  Desglose de todas:             python doc_sesions/sesion2/tokens.py --bloques todas
+  Solo las corridas del patrón:  python doc_sesions/sesion2/tokens.py --patron
+
+Modelos: claude-opus-5-5
+La columna configuración dice con qué modelo y qué effort corrió cada bloque.
+Tarifas públicas consultadas el 2026-11-09; verifícalas si el número importa.
+

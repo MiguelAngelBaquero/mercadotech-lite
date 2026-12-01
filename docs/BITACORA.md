@@ -71,3 +71,115 @@ En las demás fases:
 - [ ] Decidir el modo de aprobación de verdad y comprobar al empezar que es el que corre.
 - [ ] Defectos abiertos, sin tocar: 2 (valores incrustados), 3 (cero pruebas), 4 (`/admin` abierta a cualquier cuenta), 5 (login sin límite de intentos), 6 (`node:sqlite` con el aviso silenciado).
 - [ ] `gh` no está instalado. Si la S2 necesita abrir pull requests desde la terminal, hay que instalarlo antes.
+
+---
+
+## Sesión 2 · 2026-12-01 01:34 → 15:46 (hora de Lima), con una pausa de 01:39 a 13:42
+
+### Qué se hizo
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| Prompt 0 | `45710b3`, `c41f541` | Historial clasificado como **caso C**: la S1 no midió nada porque el filtro ya venía en `3af5206`. Se recuperó el costo de la sesión 1 con `tokens.py` y se commiteó el punto de partida. |
+| Línea base nueva | `7f8361d`, `2433d7a`, `66d1cf3`, `10fb719` | Catálogo ampliado con 12 laptops y 12 celulares (36 productos). Corrida S1 sin reglas con los enunciados 2 (paginación) y 3 (orden por precio). Fila S1 nueva en `MEDICIONES.md`. |
+| 2.1 Contrato | `a66b2cb` | `CLAUDE.md` de 35 líneas. |
+| 2.2 Volver al punto de partida | `35757db` | `git revert 2433d7a`, sin conflictos. |
+| 2.3 Auditoría | `38f3d71` | `/doctor prompt-audit`: 3 hallazgos, 2 aceptados. `CLAUDE.md` pasa a 37 líneas. |
+| 2.3 Corrida S2 | `f2a4cc8` | Misma tarea con `CLAUDE.md`. Fila S2 en `MEDICIONES.md`. |
+| Cierre | este commit | Esta entrada. |
+
+### Reglas del `CLAUDE.md` y su fila del inventario (`00-ANTES.md` §5)
+
+| Regla | Fila |
+|---|---|
+| No hay pruebas ni script `test`; no decir que las pruebas pasaron | 3 · Cero pruebas |
+| Ningún valor ajustable como número suelto (verificación por grep) | 2 · Valores ajustables incrustados |
+| Los valores ajustables viven en `src/lib/constants/`; la moneda en `format.ts:5` | 2 · Valores ajustables incrustados |
+| El aviso de `node:sqlite` no se silencia | 6 · API experimental con el aviso silenciado |
+| Solo un administrador entra a `/admin` y carga productos | 4 · Seguridad abierta, forma 1 |
+| `loginAction` cuenta los intentos fallidos y frena | 5 · Login sin límite de intentos |
+| Búsqueda, categoría, orden y página viven en la URL | **Ninguna.** Sale de la tarea patrón (`TAREA_PATRON.md`), no del inventario, aunque la línea 4 del `CLAUDE.md` dice que cada regla sale de una fila. |
+
+No se escribió regla para el defecto 1 (acceso a datos solo en `src/lib/`), aunque el pendiente de la sesión 1 lo pedía como mínimo.
+
+### Auditoría (2.3)
+
+- **3 hallazgos, 2 aceptados.**
+  - H1, aceptado: "Estado de la interfaz" describía código que el revert había quitado. Se reescribió como exigencia ("Se exige, aunque hoy no se cumpla").
+  - H2, aceptado: números de línea desfasados en la regla de números sueltos (`page.tsx`, `products.ts`).
+  - H3, solo marcado: `AGENTS.md` no se carga porque `CLAUDE.md` no lo importa. Quedó fuera porque añadir `@AGENTS.md` sería una regla nueva.
+- Se corrieron los 5 comandos de verificación del `CLAUDE.md`. Las dos reglas que afirmaban algo falso eran H1 y H2: esta vez el audit no dejó escapar ninguna.
+
+### Caso de historial (2.2)
+
+- El Prompt 0 lo clasificó como **caso C**: el commit de la 1.4 solo tocaba `docs/` y no había código que revertir.
+- Se corrió una línea base nueva antes de la 2.1. Eso dejó el historial en **caso A**: `c41f541` + `7f8361d` como punto de partida, `2433d7a` con la tarea sola.
+- La 2.2 revirtió `2433d7a` → `35757db`: 2 archivos (`productos/page.tsx`, `products.ts`), sin conflictos, `git diff 7f8361d HEAD -- src/` vacío. El commit de la tarea sigue en el historial para la sesión 3.
+- Comprobación en el navegador de que la paginación y el orden desaparecieron: sin registrar.
+- Efecto lateral: el revert dejó falsas dos afirmaciones del `CLAUDE.md`, que son las que encontró la auditoría.
+
+### Fila S2 al lado de la S1
+
+| | S1 · sin reglas | S2 · con `CLAUDE.md` |
+|---|---|---|
+| Resultado | A la primera | A la primera |
+| Turnos de corrección | 0 | 0 |
+| Duración | 2 min | 2 min |
+| Estado en la URL | `pagina`, `orden=precio-asc/desc`, `catalogHref` | Lo mismo |
+| Tamaño de página | `PER_PAGE` en `productos/page.tsx` | `CATALOG_PAGE_SIZE` en `src/lib/constants/catalog.ts` |
+| Decisiones no pedidas | 13 | 10, 3 con ⚠️ |
+| Costo (`tokens.py`) | 2 bloques sumados: turnos 17 · salida 9,648 · ~US$ 0.58 | 1 bloque: turnos 10 · salida 9,661 · ~US$ 0.46 |
+
+**Empataron** en resultado, turnos, duración y estado de la página.
+
+Lo único que cambió en el código es dónde vive el 6: el `CLAUDE.md` lo pide en `src/lib/constants/` y ahí quedó. De paso, la S2 movió a constantes `slice(0, 80)` (`SEARCH_MAX_LENGTH`), que la tarea no pedía: una de las 10 instancias del defecto 2.
+
+El costo no es comparable: en la S2 los dos enunciados fueron en un solo mensaje y en la S1 en dos (nota S2-a de `MEDICIONES.md`).
+
+**Lo que dice el `CLAUDE.md` sobre lo que mide esta tarea.** "Estado de la interfaz" exige `q`, `cat`, `orden` y `pagina` en la URL, leídos de `searchParams`, con los enlaces armados por `catalogHref`. Esa sección se escribió en la 2.1 sobre el código de la S1; la auditoría lo confirmó, porque describía `2433d7a`. Exige lo que el agente ya hizo sin reglas, así que en esos puntos la S2 no podía salir distinta.
+
+### Qué costó
+
+Salida de `tokens.py` de las 15:38, conversaciones de esta sesión:
+
+| Conversación | Qué | Turnos | ~USD |
+|---|---|---|---|
+| `7a6df53a` | Prompt 0 y punto de partida | 13 | 0.92 |
+| `44089056` | 24 productos más en el catálogo | 11 | 0.40 |
+| `6d0c242b` | Corrida S1 y su fila | 29 | 1.03 |
+| `68b9793b` | 2.1 `CLAUDE.md` | 17 | 0.80 |
+| `692b999f` | 2.2 revert | 7 | 0.24 |
+| `baf4ad4d` | 2.3 auditoría | 18 | 1.38 |
+| `a18b8124` | 2.3 corrida S2 | 11 | 0.47 |
+| **Suma** | | **106** | **5.24** |
+
+- Esta conversación de cierre: sin medir.
+- Uso del plan (`/usage`): sin medir.
+- Aprobaciones: sin contar.
+- Dinero: S/ 0 adicional (plan Pro).
+
+### Qué salió mal
+
+1. **La sesión volvió a correr en modo automático.** En `7a6df53a` el clasificador de permisos bloqueó un `git commit` (06:38 UTC), y la conversación de cierre también corre en modo auto. El pendiente "decidir el modo de aprobación de verdad" sigue abierto.
+2. **El `CLAUDE.md` vuelve a afirmar cosas falsas después de la S2.** La corrida cumplió la regla de la interfaz y creó `src/lib/constants/`, y el texto sigue diciendo que eso no existe (ver "Pendiente").
+3. **La línea base usó dos enunciados (2 y 3), no uno.** La guía pide el primero que la app no tenga hecho, y en `7a6df53a` se pidió el enunciado 2. S1 y S2 usaron los mismos dos, así que entre ellas siguen siendo comparables.
+4. **Los enunciados se pegaron de forma distinta**: en dos mensajes en la S1 y en uno en la S2. Por eso el costo no es comparable.
+5. **La S2 corrigió de paso una instancia del defecto 2** (`slice(0, 80)` en `productos/page.tsx`) sin que se le pidiera.
+6. **Ninguna verificación en el navegador**: ni la 2.2 ni las corridas S1 y S2 la tienen registrada.
+7. **El push no salió.** GitHub rechaza la clave SSH `id_rsa` (`Permission denied (publickey)`). Los commits de hoy siguen solo en local.
+
+### Pendiente para la sesión 3
+
+- [ ] Decidir qué hacer con las tres afirmaciones del `CLAUDE.md` que hoy son falsas:
+  - "Hoy devuelve 10 líneas" y sus ubicaciones: hoy son 9, con `products.ts:87,103,120`.
+  - "Esa carpeta todavía no existe": `src/lib/constants/catalog.ts` existe.
+  - "Se exige, aunque hoy no se cumpla… Hoy muestra 2 líneas": hoy muestra 4 y `catalogHref` existe.
+- [ ] Registrar la clave SSH en GitHub y subir los commits de la sesión 2.
+- [ ] Antes de la corrida S3, revertir la S2. `f2a4cc8` mezcla el código con `docs/MEDICIONES.md` y `docs/SALIDA_TOKENS.txt` (caso D): revertirlo entero borra la fila S2, así que hay que decidir cómo hacerlo.
+- [ ] Decidir si la S3 recibe los dos enunciados en dos mensajes (como la S1) o en uno (como la S2), y anotarlo antes de correr.
+- [ ] Decidir el modo de aprobación y comprobar al empezar que es el que corre.
+- [ ] Tomar `/usage` antes y después de cada fase.
+- [ ] Verificar en el navegador al menos el resultado de la corrida S3.
+- [ ] Siguen las dos celdas `[completar]` de `00-ANTES.md` §4 (uso del plan y aprobaciones de la sesión 1).
+- [ ] Defectos abiertos, sin tocar: 2 (9 instancias), 3, 4, 5 y 6. Son material de las sesiones 5, 6 y 7.
+- [ ] `gh` sigue sin instalar.

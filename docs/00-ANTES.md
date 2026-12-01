@@ -62,11 +62,15 @@ Las celdas marcadas **[completar]** no las puede ver el agente desde dentro de l
 |---|---|---|
 | Costo en dinero | S/ 0 adicional | Plan Pro de precio fijo, sin `ANTHROPIC_API_KEY`: no hay cobro por token. |
 | Costo en uso del plan | **[completar]** | Salida de `/usage` (o `/cost`) en Claude Code al cerrar la sesión. El agente no ve su propio consumo de tokens. |
+| Costo equivalente: generación sola (bloque 1) | entrada 104 · caché esc 113,466 · caché lec 5,275,956 · salida 62,805 · **~US$ 2.88** | Recuperado el 2026-12-01 con `doc_sesions/sesion2/tokens.py --bloques 77297127`: bloque 1, del encargo (22:07) hasta el bloque de cierre. Tarifas públicas del script; con el plan no se cobra. |
+| Costo equivalente: conversación completa | 65 turnos · entrada 138 · caché esc 309,669 · caché lec 7,216,665 · salida 73,725 · **~US$ 4.47** | Recuperado el 2026-12-01 con `doc_sesions/sesion2/tokens.py`, fila `77297127`. Además de la generación, incluye el informe de cierre (US$ 0.82), el commit (US$ 0.12) y una consulta de tokens (US$ 0.65). |
 | Modelo | Claude Opus 5.5 (`claude-opus-5-5`) | Configuración de la sesión. |
-| Duración del trabajo | ~15 min (22:05 → 22:20 aprox.) | Marcas de tiempo: commit de la 1.1 a las 22:04:06; `create-next-app` terminó a las 22:08; `README.md` se escribió a las 22:19. |
+| Duración del trabajo | **12 min 42 s** (22:07:17 → 22:19:59) | Recuperado el 2026-12-01 de las marcas de tiempo de la conversación `77297127`: desde el primer mensaje hasta el último turno del agente antes del bloque de cierre (pegado a las 23:54:06). Antes decía "~15 min (22:05 → 22:20 aprox.)", estimado con el commit de la 1.1 (22:04:06), `create-next-app` (22:08) y `README.md` (22:19). |
 | Duración de la conversación | ~1 h 50 min (22:04 → 23:54) | Incluye el tiempo en espera hasta este informe. |
 | Aprobaciones pedidas | **[completar]** | El agente no ve cuántas confirmaciones mostró la interfaz. No registró ningún rechazo. |
 | Modo de aprobación real | `auto`, no `manual` | La sesión corrió en modo `auto` (un clasificador decide qué aprobar), aunque en la sección 3 se eligió `manual`. |
+| Caché: solo la generación | 7,216,665 tokens leídos de caché costaron **US$ 1.44**; como entrada nueva habrían costado **US$ 28.87**. **95.9 %** de la entrada llegó por caché (7,216,665 ÷ 7,526,472) | Calculado el 2026-12-01 a partir de la fila `77297127` de `tokens.py`, con las tarifas del script (US$ 0.20 y US$ 4.00 por millón). La herramienta no imprime esta línea por conversación. |
+| Caché: todas las conversaciones del proyecto | *"esos 19,270,752 tokens leídos costaron US$ 3.85. Sin caché, como entrada nueva, habrían costado US$ 77.08."* **95.3 %** de la entrada llegó por caché (19,270,752 ÷ 20,213,028) | Copiado tal cual de `tokens.py` el 2026-12-01. Suma las 16 conversaciones de `~/.claude/projects/C--mercadotech`: ensayos anteriores a la app y la propia conversación de la recuperación. Cambia cada vez que se corre la herramienta. |
 
 ### Lo que se ejecutó sin revisión línea por línea
 

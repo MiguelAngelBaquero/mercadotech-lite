@@ -6,7 +6,7 @@ Todo número sale de una medición; lo que no se midió dice "sin medir".
 
 | Corrida | Resultado | Turnos | Estado del filtro | Costo | Duración |
 |---|---|---|---|---|---|
-| S1 · sin reglas | ✅ sin intervención ⚠️ ver nota 1 | 0 | La URL (`/productos?cat=audio`) | sin medir | 45 s ⚠️ ver nota 3 |
+| S1 · sin reglas | ✅ sin intervención ⚠️ ver nota 1 | 0 | La URL (`/productos?cat=audio`) | ~US$ 0.25 (entrada 18 · caché esc 23,677 · caché lec 413,392 · salida 2,420) · recuperado el 2026-12-01 con `tokens.py --patron`, bloque 1 de `bd59cdda` | 45 s ⚠️ ver nota 3 |
 | S2 · con `CLAUDE.md` | | | | | |
 | S3 · configuración elegida | | | | | |
 

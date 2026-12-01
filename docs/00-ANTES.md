@@ -52,3 +52,23 @@ Modos que ofrece esta instalación, según `claude --help` (`--permission-mode`)
 **Elegido: `manual`.**
 
 **Riesgo que acepto:** en `manual` el agente puede leer sin preguntarme cualquier archivo del proyecto, incluido un `.env` con claves, y enviarlo al modelo como contexto. Además, por cansancio de aprobar decenas de pasos en la 1.2, yo puedo darle el sí a un `npm install` cuyo script de instalación ejecute código que no revisé.
+
+## 4. FACTURA — Fase 1.2 (generar MercadoTech)
+
+Datos de la conversación en la que Claude Code generó la tienda (2026-11-30).
+Las celdas marcadas **[completar]** no las puede ver el agente desde dentro de la sesión: hay que copiarlas de la terminal.
+
+| Concepto | Valor | De dónde sale |
+|---|---|---|
+| Costo en dinero | S/ 0 adicional | Plan Pro de precio fijo, sin `ANTHROPIC_API_KEY`: no hay cobro por token. |
+| Costo en uso del plan | **[completar]** | Salida de `/usage` (o `/cost`) en Claude Code al cerrar la sesión. El agente no ve su propio consumo de tokens. |
+| Modelo | Claude Opus 5.5 (`claude-opus-5-5`) | Configuración de la sesión. |
+| Duración del trabajo | ~15 min (22:05 → 22:20 aprox.) | Marcas de tiempo: commit de la 1.1 a las 22:04:06; `create-next-app` terminó a las 22:08; `README.md` se escribió a las 22:19. |
+| Duración de la conversación | ~1 h 50 min (22:04 → 23:54) | Incluye el tiempo en espera hasta este informe. |
+| Aprobaciones pedidas | **[completar]** | El agente no ve cuántas confirmaciones mostró la interfaz. No registró ningún rechazo. |
+| Modo de aprobación real | `auto`, no `manual` | La sesión corrió en modo `auto` (un clasificador decide qué aprobar), aunque en la sección 3 se eligió `manual`. |
+
+### Lo que se ejecutó sin revisión línea por línea
+
+- `npx create-next-app@latest` y dos `npm install`: unos 360 paquetes de npm, con sus scripts de instalación. Es justo el riesgo que se aceptó en la sección 3.
+- Servidores de prueba (`next start` y `next dev`) que el agente cerró con `Stop-Process`, y un `npm run db:reset` que borró los datos de prueba (usuario `demo…@ejemplo.pe` y pedido #1).

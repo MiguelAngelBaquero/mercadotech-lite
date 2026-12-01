@@ -70,7 +70,7 @@ Las celdas marcadas **[completar]** no las puede ver el agente desde dentro de l
 | Aprobaciones pedidas | **[completar]** | El agente no ve cuántas confirmaciones mostró la interfaz. No registró ningún rechazo. |
 | Modo de aprobación real | `auto`, no `manual` | La sesión corrió en modo `auto` (un clasificador decide qué aprobar), aunque en la sección 3 se eligió `manual`. |
 | Caché: solo la generación | 7,216,665 tokens leídos de caché costaron **US$ 1.44**; como entrada nueva habrían costado **US$ 28.87**. **95.9 %** de la entrada llegó por caché (7,216,665 ÷ 7,526,472) | Calculado el 2026-12-01 a partir de la fila `77297127` de `tokens.py`, con las tarifas del script (US$ 0.20 y US$ 4.00 por millón). La herramienta no imprime esta línea por conversación. |
-| Caché: todas las conversaciones del proyecto | *"esos 19,270,752 tokens leídos costaron US$ 3.85. Sin caché, como entrada nueva, habrían costado US$ 77.08."* **95.3 %** de la entrada llegó por caché (19,270,752 ÷ 20,213,028) | Copiado tal cual de `tokens.py` el 2026-12-01. Suma las 16 conversaciones de `~/.claude/projects/C--mercadotech`: ensayos anteriores a la app y la propia conversación de la recuperación. Cambia cada vez que se corre la herramienta. |
+| Caché: todas las conversaciones del proyecto | *"esos 30,771,219 tokens leídos costaron US$ 6.15. Sin caché, como entrada nueva, habrían costado US$ 123.08."* **95.3 %** de la entrada llegó por caché (19,270,752 ÷ 20,213,028) | Copiado tal cual de `tokens.py` el 2026-12-01. Suma las 16 conversaciones de `~/.claude/projects/C--mercadotech`: ensayos anteriores a la app y la propia conversación de la recuperación. Cambia cada vez que se corre la herramienta. |
 
 ### Lo que se ejecutó sin revisión línea por línea
 
@@ -104,3 +104,7 @@ Que hoy no aparezca no garantiza nada: sin una regla escrita en `CLAUDE.md`, la 
 - **Claves:** `ls -a | grep -i env` → solo `next-env.d.ts`, ningún `.env`. Un grep de `api_key|secret|password = "…"` en `src`, `scripts` y `.npmrc` no encuentra ninguna clave incrustada. `.gitignore:34` excluye `.env*` y `.gitignore:44` excluye `/data/` (la base SQLite).
 - **Precios del pedido:** el carrito vive en `localStorage`, pero `placeOrder` vuelve a leer `price_cents` y `stock` de la base (`orders.ts:28`). El cliente no fija el precio.
 - **Calidad estática:** `npm run lint` → sin errores; `npx tsc --noEmit` → sin errores.
+
+---
+
+Datos de la FACTURA: consumo de la generación de la conversación `77297127`, bloque 1 (22:07), corrida `tokens.py --bloques 77297127` de las 01:23; caché de la corrida `tokens.py` sin argumentos de las 16:46 (todas las conversaciones). Medido con `tokens.py` ya corregido. 2026-12-01.

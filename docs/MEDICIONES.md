@@ -83,3 +83,7 @@ En la S1 había quedado como `PER_PAGE` dentro de `src/app/productos/page.tsx`.
 
 4. **Costo: sin medir.** No se tomó lo que informa la herramienta al cerrar la conversación (`/cost` o `/usage`).
    Además, la misma conversación siguió con otras tareas, así que su total no corresponde solo a esta corrida.
+
+---
+
+Datos de S1 y S2: S1 de la conversación `6d0c242b`, bloques 1 y 2, corrida `tokens.py --patron` de las 17:04; S2 de la conversación `a18b8124`, bloque 1, corrida `tokens.py --bloques a18b8124` de las 16:59. Medido con `tokens.py` ya corregido. 2026-12-01.

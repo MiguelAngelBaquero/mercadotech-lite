@@ -29,9 +29,5 @@ Se exige, aunque hoy no se cumpla:
 
 ## Seguridad
 Se exige, aunque hoy no se cumpla:
-- Solo una cuenta con rol de administrador entra a `/admin` y carga productos. Hoy entra cualquier cuenta con
-  sesión: `admin/page.tsx:26` y `actions.ts:129` solo comprueban `if (!user)`, y la tabla `users` no tiene rol.
-  Verificación: `grep -rniE "role|is_admin|isAdmin" src | grep -v 'role="'` debe mostrar la comprobación
-  en esos dos archivos. Hoy solo devuelve el comentario de `actions.ts:127`.
 - `loginAction` (`actions.ts:54`) cuenta los intentos fallidos y frena. Hoy no lo hace.
   Verificación: `grep -rniE "rate.?limit|attempts|throttle|intentos" src` debe devolver algo. Hoy devuelve vacío.

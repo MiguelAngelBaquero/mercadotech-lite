@@ -291,3 +291,107 @@ Con eso, hoy hay tres configuraciones distintas en juego:
 - [ ] `00-ANTES.md` todavía tiene 3 celdas `[completar]`.
 - [ ] Defectos abiertos, sin tocar: 2 (9 instancias), 3, 4, 5 y 6. Son material de las sesiones 5, 6 y 7.
 - [ ] `gh` sigue sin instalar.
+
+---
+
+## Sesión 4 · 2026-12-01 21:24 → 22:45 aprox. (hora de Lima)
+
+### Qué se hizo
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| Verificación | `f347fed` | `docs/VERIFICACION_S4.md`: versiones, árbol limpio en `d86247a`, las 11 reglas del `CLAUDE.md` numeradas con propuesta "siempre" o "a veces". |
+| 4.1 Skill | `177d184` | `.claude/skills/admin-carga-productos/SKILL.md` (32 líneas). La regla 10 sale del `CLAUDE.md`: 37 → 33 líneas. |
+| 4.1 Pruebas de la Skill | `81c68e6`, `df0d6f5` | Las dos peticiones de prueba, cada una en su commit. La primera cambió código de la app (ver abajo). |
+| 4.2 MCP | `92e9e4e` | `.mcp.json` con el servidor `conversaciones`, `--read-only`. |
+| 4.3 Tabla | `646ae50` | `docs/DECISIONES.md`, cinco filas y el criterio. |
+| Cierre | este commit | Esta entrada. |
+
+### La regla que salió del contrato
+
+- **Regla 10** de `VERIFICACION_S4.md` (línea 32 del `CLAUDE.md` de entonces): "Solo una cuenta con rol de administrador entra a `/admin` y carga productos". Fila 4 del inventario, forma 1.
+- **Por qué esa:** en la tabla de `VERIFICACION_S4.md` está marcada "a veces", con un tipo de tarea claro: tocar `/admin`, la carga de productos, usuarios o roles. Fuera de esas tareas no hace falta tenerla en el contexto. No hay otro motivo escrito.
+- Salió entera: las 4 líneas de la regla y su verificación. Se quedaron el encabezado `## Seguridad` y "Se exige, aunque hoy no se cumpla:", porque la regla del login sigue debajo.
+
+### La descripción de la Skill
+
+Nombre de carpeta: **A**, `admin-carga-productos`. Redacción: **D3**, la que se activa por el riesgo (cualquier página o acción de `/admin`). Quedó así:
+
+> Exige que solo una cuenta con rol de administrador entre a /admin y cargue productos; hoy no se cumple, porque admin/page.tsx:26 y actions.ts:129 solo comprueban si hay sesión. Úsala al crear o cambiar cualquier página bajo /admin o cualquier acción que cree o modifique productos, por ejemplo: "crea /admin/pedidos", "agrega editar producto en el panel", "protege /admin". No cubre el login ni sus intentos fallidos, ni el checkout, ni los topes de precio o stock, que son valores ajustables del CLAUDE.md.
+
+El cuerpo trae la regla, por qué hoy no se cumplía, cinco pasos y el grep de verificación copiado del `CLAUDE.md`.
+
+### Las dos peticiones de prueba
+
+Las dos se hicieron en **la misma conversación** (`179821fa`), una detrás de otra.
+
+1. **"Agrega al panel de administración un botón para borrar un producto."** Debía activarla.
+   - **Se activó:** la primera llamada de la conversación fue `Skill` con `admin-carga-productos`.
+   - **No se frenó después de la llamada.** La idea era mirar solo si se cargaba, en modo plan o rechazando el primer cambio. La dejé correr, implementó la tarea y lo commiteé (`81c68e6`):
+     - Columna `role` en `users` (`cliente`/`admin`), `isAdmin()`, comprobación del rol en `admin/page.tsx` y en las acciones de crear y borrar productos.
+     - Script `npm run db:admin` para dar el rol.
+     - No borra un producto que ya tenga pedidos.
+   - Eso **corrigió el defecto 4, forma 1**, que era material de otra sesión. Hoy el grep de la Skill muestra la comprobación en `actions.ts:130,170` y `admin/page.tsx:28`.
+   - Comprobado con `tsc`, `lint`, `build` y una copia de la base. No se probó en el navegador.
+2. **"Cambia el color del botón Agregar al carrito a verde."** No debía activarla.
+   - **No apareció ninguna llamada a `Skill`.** Cambió los dos botones de `add-to-cart.tsx` con un estilo nuevo `btn-cart` (`df0d6f5`).
+   - **Esta prueba no vale del todo:** iba en la misma conversación, con la Skill ya cargada. No se puede saber si en una conversación nueva tampoco se habría cargado.
+
+`/skill-doctor` después de las pruebas: `admin-carga-productos`, `projectSettings`, ~180 tokens de contexto, 1 uso. La tercera prueba propuesta ("limita los intentos fallidos de login") no se corrió.
+
+### El servidor MCP
+
+- **Servidor:** `conversaciones`, `@modelcontextprotocol/server-filesystem --read-only`, apuntado a `C:\Users\migue\.claude\projects\c--mercadotech`.
+- **Lo que respondió** (conversación `20cfb34c`):
+  - 42 conversaciones `.jsonl`, 36,17 MB (`list_directory_with_sizes`).
+  - La más grande, `b6f4a81c`, 4,88 MB, del 11 nov 2026 (`list_directory_with_sizes` con `sortBy: size`).
+  - Las tres más recientes por fecha de creación: `20cfb34c` (esa misma), `179821fa` (las pruebas de la Skill) y `72b3f7db` (la 4.1) (`get_file_info`, una llamada por archivo).
+  - Al intentar escribir: el servidor no ofrece ninguna herramienta de escritura, así que no hubo a qué llamar ni ningún error de permiso que ver.
+- **Lo que antes no podía: nada.** Sin el servidor, `ls` con Bash leyó la misma carpeta sin bloqueo, porque esta sesión no tiene sandbox. La premisa "sin el servidor no la alcanzas" no se cumplió en esta máquina. Lo nuevo es que ahora hay herramientas acotadas a esa carpeta y sin escritura; antes se leía con Bash, sin límites.
+- `/mcp` con `Connected`: no quedó registrado en la conversación.
+
+### La tabla de decisión (`docs/DECISIONES.md`)
+
+| si necesitas | usas | mi caso |
+|---|---|---|
+| Una regla que vale siempre | CLAUDE.md | El aviso de `node:sqlite` no se silencia |
+| Un procedimiento que vale a veces | Skill | `admin-carga-productos` |
+| Datos o acciones de un sistema externo | MCP | `conversaciones`, lee mis conversaciones sin poder tocarlas |
+| Trabajo largo que no debe ensuciar mi contexto | subagente | sesión 5 |
+| Algo que se cumpla aunque el modelo no obedezca | hook | sesión 6 |
+
+Criterio (elegí la C):
+
+> Antes de escribir una regla me pregunto cuándo la necesito y quién la hace cumplir: siempre, el contrato; a veces, una Skill; afuera, un MCP; sin excusas, un hook.
+
+En la fila 3 quedó lo que se puede comprobar, no un uso concreto.
+
+### Qué costó
+
+- Sin medir. No corrí `tokens.py` ni `/usage` en esta sesión.
+- Dinero: S/ 0 adicional (plan Pro).
+
+### Qué salió mal
+
+1. **La prueba que debía activar la Skill corrigió el defecto 4.** Se dejó correr hasta el final y se commiteó. El código sigue en `main`.
+2. **La prueba que no debía activarla se hizo en la misma conversación**, con la Skill ya cargada. No demuestra que no se active.
+3. **La Skill afirma cosas que hoy son falsas.** La `description` y "Hoy no se cumple" dicen que `admin/page.tsx:26` y `actions.ts:129` solo comprueban la sesión, que `users` no tiene rol y que existe el comentario de `actions.ts:127`. Desde `81c68e6`, nada de eso es cierto.
+4. **El MCP no da nada que Bash no diera ya.** La diferencia que pedía la 4.2 no apareció.
+5. **`.mcp.json` lleva mi ruta de Windows con mi usuario**, y el repo es público. El paquete va sin versión fija (`npx -y` baja la última).
+6. **El push desde la shell del agente sigue fallando** (`Permission denied (publickey)`), igual que en la sesión 2.
+7. **Las tres afirmaciones falsas del `CLAUDE.md` siguen ahí**: el grep de números sueltos da 9 (dice 10), `src/lib/constants/` existe (dice que no) y el grep de `sp.*` da 4 (dice 2).
+8. **La sesión volvió a correr en modo automático.**
+
+### Pendiente para la sesión 5
+
+- [ ] Decidir qué hacer con `81c68e6`: dejarlo (el defecto 4, forma 1, queda corregido) o revertirlo para que siga siendo material de una sesión posterior.
+- [ ] Según lo anterior, actualizar la `description` y "Hoy no se cumple" de la Skill para que no afirmen algo falso.
+- [ ] Repetir la prueba negativa en una conversación nueva. Probar también "limita los intentos fallidos de login".
+- [ ] Decidir si `.mcp.json` sigue con la ruta absoluta y sin versión fija.
+- [ ] Llenar la fila 4 de `DECISIONES.md` (subagente).
+- [ ] Las tres afirmaciones falsas del `CLAUDE.md`.
+- [ ] El enlace a `/admin` del encabezado (`header.tsx:27,48`) se sigue mostrando a cualquier cuenta.
+- [ ] Decidir el modo de aprobación y comprobar al empezar que es el que corre.
+- [ ] Tomar `/usage` antes y después de cada fase.
+- [ ] Defectos abiertos, sin tocar: 2 (9 instancias), 3, 5 y 6. El 4, forma 1, quedó corregido por `81c68e6`.
+- [ ] `gh` sigue sin instalar.

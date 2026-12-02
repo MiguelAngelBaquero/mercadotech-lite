@@ -37,6 +37,21 @@ process.stdin.on("end", () => {
     }
   }
 
+  // 1b. La consola no toca lo que protege la matriz de permisos: las reglas deny Edit(...)
+  //     solo frenan las herramientas de edición, no un Set-Content, sed -i o > desde Bash/PowerShell.
+  //     Se bloquea cualquier mención (leer se hace con la herramienta Read, que sí respeta los permisos).
+  if (tool === "Bash" || tool === "PowerShell") {
+    const cmd = String(input.command || "");
+    const protegidos = /\.claude[\\/]+(settings(\.local)?\.json|hooks)\b|docs[\\/]+(00-ANTES|MEDICIONES)\.md/i;
+    if (protegidos.test(cmd)) {
+      process.stderr.write(
+        "Bloqueado por el hook del proyecto: la consola no toca .claude/settings.json, .claude/hooks/ " +
+        "ni los docs protegidos. Si de verdad hace falta, lo cambia la persona a mano."
+      );
+      process.exit(2);
+    }
+  }
+
   // 2. El tech-lead no lee docs/: ahí están el inventario y la lista del autor.
   if (e.agent_type === "tech-lead" && ["Read", "Grep", "Glob"].includes(tool)) {
     const rutas = [input.file_path, input.path, input.pattern, input.glob].filter(Boolean).map(String);

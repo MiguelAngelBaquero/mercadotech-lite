@@ -13,5 +13,8 @@ Fecha: 2026-12-01
 | Corrida | Modelo | Effort | Resultado | Turnos | Decisiones no pedidas | Costo | Duración |
 |---|---|---|---|---|---|---|---|
 | A | opus-5-5 | medium | A la primera | 0 | 15, 4 con ⚠️ | turnos 10 · entrada 20 · caché esc 27,714 · caché lec 474,537 · salida 8,280 · ~US$ 0.40 | 5 minutos |
+| B | opus-5-5 | max | A la primera | 0 | 20, 5 con ⚠️ | turnos 27 · entrada 54 · caché esc 138,820 · caché lec 3,034,271 · salida 71,848 · ~US$ 2.74 | 15 minutos |
 
 Datos de A: conversación `c3ba0e82`, bloque 1, corrida `tokens.py` de las 18:04 (2026-12-01). Los dos enunciados se pegaron en un solo mensaje, igual que en la S2, así que van en un solo bloque.
+
+Datos de B: conversación `159bf0d0`, bloque 7, corrida `tokens.py` de las 19:37 (2026-12-01). Los bloques 1 a 6 son tres intentos interrumpidos antes de la corrida, en cero y sin configuración. "El más capaz" es Opus 5.5 porque es el más capaz disponible sin créditos: Fable 5.2 está por encima, pero consume créditos y no los tengo.

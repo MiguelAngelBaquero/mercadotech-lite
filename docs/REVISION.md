@@ -65,3 +65,34 @@ En la carpeta `subagents/` de la conversación `e0417249`, vista con el servidor
 | `agent-a15b79b896a2b9d1b.meta.json` | 349 bytes |
 
 Fecha: 2026-12-01.
+
+## 2. Primera auditoría
+
+**Fecha:** 2026-12-01.
+**Módulo:** página de login.
+**Encargo al subagente `tech-lead`:** «Audita la página de login. Usa tu rúbrica.»
+
+Informe tal cual lo devolvió:
+
+## Informe del Tech Lead: página de login (`src/app/ingresar/page.tsx`, `src/components/auth-form.tsx`, `loginAction` en `src/app/actions.ts:55-66`, y lo que usa de `src/lib/auth.ts`)
+
+### Crítico
+- `c:\mercadotech\src\app\actions.ts:61` · P5 · `loginAction` responde "Correo o contraseña incorrectos." sin contar nada, así que se pueden probar contraseñas sin límite. Un Grep de `rate.?limit|attempts|throttle|intentos` en `src` no devuelve nada.
+
+### Importante
+- `c:\mercadotech\.npmrc:2` · P6 · `node-options=--disable-warning=ExperimentalWarning` apaga el aviso experimental de `node:sqlite`, del que dependen el login y la sesión (`src/lib/db.ts:2`, usado en `findUserByEmail` y `startSession` de `auth.ts`).
+- `c:\mercadotech\package.json:5` · P3 · No hay script `test` ni ningún archivo `*.test.*` o `*.spec.*` en `src`, así que nada prueba `loginAction`, `verifyPassword` ni `startSession`.
+
+### Sugerencia
+- `c:\mercadotech\src\app\actions.ts:57` · P2 · El tope de contraseña `slice(0, 200)` es un número suelto y repite el 200 de `actions.ts:47` (registro), en vez de ser una constante de `src/lib/constants/`.
+- `c:\mercadotech\src\app\actions.ts:56` · P2 · El largo máximo del correo (`120`) es un número suelto y repite el 120 de `actions.ts:40`.
+- `c:\mercadotech\src\lib\auth.ts:8` · P2 · `SESSION_DAYS = 30` (la duración de la sesión que abre el login) tiene nombre, pero está definida en `auth.ts` y no en `src/lib/constants/`, que hoy solo tiene `catalog.ts`.
+
+P1 y P4 no dieron hallazgos:
+- P1: ni la página ni el formulario tienen SQL. `loginAction` valida y delega el acceso a la base en `auth.ts`.
+- P4: el login no es una página de administración.
+
+### Nota
+10 − 3 × 1 − 1 × 2 − 0,25 × 3 = 4,25
+
+Solo reporto. Las correcciones las hace la conversación principal.

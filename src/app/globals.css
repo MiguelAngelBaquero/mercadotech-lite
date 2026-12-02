@@ -28,6 +28,9 @@ body {
 @utility btn-primary {
   @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/30 hover:bg-brand-700;
 }
+@utility btn-cart {
+  @apply btn bg-emerald-700 text-white shadow-sm shadow-emerald-700/30 hover:bg-emerald-800;
+}
 @utility btn-ghost {
   @apply btn border border-slate-200 bg-white text-slate-800 hover:bg-slate-50;
 }

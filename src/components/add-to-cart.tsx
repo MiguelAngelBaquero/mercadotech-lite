@@ -22,7 +22,7 @@ export function QuickAdd({ item }: { item: Item }) {
         setAdded(true);
         setTimeout(() => setAdded(false), 1200);
       }}
-      className="btn-primary w-full px-3 py-2.5"
+      className="btn-cart w-full px-3 py-2.5"
     >
       {item.stock === 0 ? "Agotado" : added ? "¡Agregado!" : soldOut ? "Máximo en carrito" : "Agregar"}
     </button>
@@ -71,7 +71,7 @@ export function AddToCart({ item }: { item: Item }) {
         </div>
         <button
           type="button"
-          className="btn-primary flex-1"
+          className="btn-cart flex-1"
           disabled={available === 0}
           onClick={() => {
             add(item, qty);

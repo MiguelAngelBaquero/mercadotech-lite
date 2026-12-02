@@ -182,3 +182,112 @@ Salida de `tokens.py` de las 15:38, conversaciones de esta sesión:
 - [ ] Siguen las dos celdas `[completar]` de `00-ANTES.md` §4 (uso del plan y aprobaciones de la sesión 1).
 - [ ] Defectos abiertos, sin tocar: 2 (9 instancias), 3, 4, 5 y 6. Son material de las sesiones 5, 6 y 7.
 - [ ] `gh` sigue sin instalar.
+
+---
+
+## Sesión 3 · 2026-12-01 16:13 → 21:06 (hora de Lima)
+
+### Qué se hizo
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| Verificación | `87b5f33` | `docs/VERIFICACION_S3.md`. Costos viejos medidos otra vez con el `tokens.py` corregido. |
+| 3.1 Hipótesis | `19b8760` | Tres hipótesis en `docs/COSTOS.md`, escritas antes de medir. |
+| Volver al punto de partida | `35d44ad` | Revert de `f2a4cc8` solo en el código; la fila S2 se quedó. |
+| 3.2 Cinco corridas | A `a4687c1`, B `3ecf620`, C `916d6c4`, D `df47a2b`, E `e6e7dc7` | Cada corrida en su commit de código, con su fila en un commit de docs aparte. Después de cada corrida se revirtió el código. |
+| 3.3 Regla y fila S3 | `e8facb1` | La regla en `COSTOS.md` y la fila S3 en `MEDICIONES.md`. |
+| Después de la regla | `1e90f25`, `efac95e` | Revert de E y cherry-pick de A (`a4687c1`). El código que queda en `main` es el de la corrida A. |
+| Cierre | este commit | Esta entrada. |
+
+### Hipótesis y resultado
+
+| # | Lo que escribí antes de medir | Resultado |
+|---|---|---|
+| 1 | Ninguna palanca mueve el costo más del doble que la otra | Desmentida. Cambiar de modelo: ×39 (B/D) y ×15 (C/E). Cambiar el effort: ×9 (B/C) y ×3,5 (D/E). |
+| 2 | El effort paga más con el modelo caro | Desmentida. Subir el effort no compró nada con ningún modelo: las cuatro corridas salieron a la primera, con 0 turnos, y las de effort alto tienen 5 ⚠️ frente a 4. |
+| 3 | La más cara cuesta entre 3 y 5 veces la más barata | Desmentida. B ~US$ 2.74 frente a E ~US$ 0.02: ×137. |
+
+### Las cinco corridas
+
+| Corrida | Modelo · effort | Resultado | Turnos | Decisiones no pedidas | ~USD | Duración |
+|---|---|---|---|---|---|---|
+| A | opus-5-5 · medium | A la primera | 0 | 15, 4 ⚠️ | 0.40 | 5 min |
+| B | opus-5-5 · max | A la primera | 0 | 20, 5 ⚠️ | 2.74 | 15 min |
+| C | opus-5-5 · low | A la primera | 0 | 17, 4 ⚠️ | 0.30 | 4 min |
+| D | haiku-5-5 · max | A la primera | 0 | 18, 5 ⚠️ | 0.07 | 9 min |
+| E | haiku-5-5 · low | A la primera | 0 | 18, 4 ⚠️ | 0.02 | 6 min |
+
+Tokens completos y conversación de cada una: `docs/COSTOS.md`. Los dólares son tarifa de lista, no factura.
+
+Las cinco **empataron** en resultado (a la primera) y en turnos (0). Lo que las separa es el costo y la duración.
+
+**Corridas pendientes: ninguna.** B necesitó tres intentos interrumpidos antes de correr (bloques 1 a 6 de `159bf0d0`, con costo cero). Fable 5.2 no se corrió porque consume créditos que no tengo; por eso "el más capaz" es Opus 5.5.
+
+### Fila S3
+
+La fila S3 de `MEDICIONES.md` es la **corrida C** (Opus 5.5 · low): sus cifras están copiadas de `COSTOS.md`, sin volver a medir.
+
+**Por qué C** (lo dije al cerrar la sesión; no está en la nota S3-a):
+
+- Opus low empató con Opus medium (los dos a la primera, 0 turnos) y costó menos: ~US$ 0.30 frente a ~US$ 0.40.
+- Haiku low también hizo bien el trabajo y dio el resultado esperado, pero la solución de Opus me pareció más amigable en UI/UX. Esa es mi apreciación al ver el resultado: no se midió, y ninguna columna de `COSTOS.md` la recoge.
+
+Con eso, hoy hay tres configuraciones distintas en juego:
+
+- La fila S3 es C (Opus low).
+- La regla dice Haiku low para tareas como esta, y no menciona la UI/UX.
+- El código que queda en `main` es el de A (Opus medium), por el cherry-pick de las 21:06.
+
+### La regla (`COSTOS.md`)
+
+> Para tareas así, entre Opus low y Opus medium no hay diferencia (~US$ 0.30 frente a ~US$ 0.40, del mismo tamaño que el ruido entre la corrida A y la S2, ~US$ 0.40 frente a ~US$ 0.46). Haiku low costó 15 veces menos y salió igual, así que lo uso y reviso las ⚠️. Para lo que no se parezca a esta tarea, Opus medium.
+
+### S1, S2 y S3: qué cambió y qué no
+
+| | S1 · sin reglas | S2 · `CLAUDE.md` | S3 · corrida C |
+|---|---|---|---|
+| Resultado | A la primera | A la primera | A la primera |
+| Turnos | 0 | 0 | 0 |
+| Estado de la página | URL (`pagina`, `orden`) | URL (`pagina`, `orden`) | URL (`pagina`, `orden`) |
+| Dónde vive el 6 | `PER_PAGE` en `page.tsx` | `src/lib/constants/catalog.ts` | `src/lib/constants/catalog.ts` |
+| Decisiones no pedidas | 13 | 10, 3 ⚠️ | 17, 4 ⚠️ |
+| ~USD | 0.58 (2 bloques) | 0.46 (1 bloque) | 0.30 (1 bloque) |
+| Duración | 2 min | 2 min | 4 min |
+
+**No cambió:** resultado, turnos y estado de la página son iguales en las tres filas. Esas tres columnas no distinguen entre configuraciones: esta tarea la hace bien cualquiera de las tres, incluso sin reglas. El `CLAUDE.md` exige en la URL lo mismo que el agente ya hizo sin reglas en la S1.
+
+**Cambió:**
+- Dónde vive el tamaño de página. Pasó a `src/lib/constants/` en la S2, cuando apareció el `CLAUDE.md`, y ahí se quedó en la S3.
+- El costo bajó de 0.46 a 0.30 entre S2 y S3. La S1 no se compara (dos bloques). Dos corridas con Opus medium y el mismo `CLAUDE.md` (S2 y A) ya difieren 0.06. Es la diferencia de una sola corrida por configuración, no una tendencia.
+
+**No mejoró:** las decisiones no pedidas no bajaron: 13 → 10 → 17. La duración subió de 2 a 4 min, pero se midió distinto: S1 y S2 salen de `tokens.py`, y la S3 la tomé yo (`tokens.py` le da 2 min a C).
+
+### Qué costó
+
+- Las cinco corridas: ~US$ 3.53 sumadas (tabla de arriba).
+- La sesión completa: sin medir. La última salida de `tokens.py` es de las 20:36, antes del cierre.
+- Uso del plan (`/usage`): sin registrar.
+- Dinero: S/ 0 adicional (plan Pro).
+
+### Qué salió mal
+
+1. **La fila S3 (C) no coincide con la regla (Haiku low) ni con el código de `main` (A).** El motivo de elegir C no quedó en la nota S3-a; lo escribí recién en esta entrada, y la parte de UI/UX no está medida.
+2. **Las duraciones de A a D las dicté yo en el prompt y no dice cómo las tomé.** No coinciden con `tokens.py`: A 5 frente a 2, B 15 frente a 12, C 4 frente a 2, D 9 frente a 6. E sí dice "reloj de pared".
+3. **Las listas de decisiones no pedidas no están en el repositorio.** Solo están los conteos; las listas quedaron en las conversaciones.
+4. **`COSTOS.md` redondea D/E de dos formas**: "×3,5" en la hipótesis 1 y "×4 en Haiku" en la 2.
+5. **Sin verificación en el navegador.** El estado de la página de la S3 se sacó del código de `916d6c4`, no de la URL (nota S3-a).
+6. **La sesión volvió a correr en modo automático**, también esta conversación de cierre.
+
+### Pendiente para la sesión 4
+
+- [ ] Decidir si la regla se queda en Haiku low o pasa a Opus low por la UI/UX, y si eso se mide de alguna forma. Decidir si el código de `main` se queda en A.
+- [ ] Fijar cómo se mide la duración (reloj o `tokens.py`) y usar siempre la misma.
+- [ ] Guardar en el repo la lista de decisiones no pedidas de cada corrida, no solo el conteo.
+- [ ] Unificar "×3,5" y "×4" en `COSTOS.md`.
+- [ ] Las tres afirmaciones del `CLAUDE.md` siguen siendo falsas. Medido hoy sobre `main`: el grep de números sueltos da 9 líneas (dice 10), `src/lib/constants/` existe (dice que no) y el grep de `sp.*` da 4 líneas (dice 2).
+- [ ] Verificar en el navegador al menos una corrida.
+- [ ] Decidir el modo de aprobación y comprobar al empezar que es el que corre.
+- [ ] Tomar `/usage` antes y después de cada fase.
+- [ ] `00-ANTES.md` todavía tiene 3 celdas `[completar]`.
+- [ ] Defectos abiertos, sin tocar: 2 (9 instancias), 3, 4, 5 y 6. Son material de las sesiones 5, 6 y 7.
+- [ ] `gh` sigue sin instalar.

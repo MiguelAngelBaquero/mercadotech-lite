@@ -8,6 +8,14 @@ Fecha: 2026-12-01
 2. Creo que el effort paga más con el modelo caro, porque es el que más razona antes de responder.
 3. Creo que la más cara cuesta entre 3 y 5 veces lo que cuesta la más barata.
 
+### Qué mostraron las corridas
+
+1. Desmentida. El modelo mueve el costo mucho más que el effort: cambiar de modelo lo multiplica ×39 (B frente a D) y ×15 (C frente a E); cambiar el effort, ×9 (B frente a C) y ×3,5 (D frente a E).
+2. Desmentida. El effort alto no compró nada con ningún modelo: B frente a C y D frente a E salieron a la primera, con 0 turnos y las mismas o más decisiones con ⚠️ (B 5 frente a C 4; D 5 frente a E 4). Lo que sí cambia con el modelo es lo que cuesta subirlo: ×9 en Opus, ×4 en Haiku.
+3. Desmentida. La más cara cuesta unas 137 veces la más barata (B ~US$ 2.74 frente a E ~US$ 0.02), no entre 3 y 5.
+
+Ninguna corrida quedó pendiente. Ningún modelo barato salió más caro que uno caro: las cinco pasaron a la primera, sin turnos de corrección. Ratios hechos con las cifras redondeadas de la tabla.
+
 ## Corridas de la Fase 3.2
 
 | Corrida | Modelo | Effort | Resultado | Turnos | Decisiones no pedidas | Costo | Duración |
@@ -27,3 +35,20 @@ Datos de C: conversación `70bd9b26`, bloque 1, corrida `tokens.py` más recient
 Datos de D: conversación `cfd6dc3b`, bloque 1, corrida `tokens.py` de las 20:20 (2026-12-01). "El más barato" es Haiku 5.5 y "effort más alto" es `max`.
 
 Datos de E: conversación `a38f74d4`, bloque 1, corrida `tokens.py` de las 20:36 (2026-12-01). "El más barato" es Haiku 5.5 y "effort más bajo" es `low`. La duración es la del reloj de pared (6 minutos), no los 3 minutos que marca `tokens.py`.
+
+Límites de la medición: los dólares son estimaciones a tarifa de lista, no factura. `tokens.py` cobra la escritura en caché siempre a 1,25× (reloj de 5 minutos) y a Haiku siempre la tarifa de hasta 100.000 tokens; D leyó en promedio unos 97.500 tokens de caché por turno, así que su costo real puede ser mayor. La nota de E dice que su duración es reloj de pared; las de A a D no dicen cómo se tomaron.
+
+## Tarifas usadas
+
+Tarifas de lista de la API de Claude, **consultadas el 2026-11-11** (spec `Ed5_sesion3.md`, §"Las tarifas"), por millón de tokens:
+
+| Modelo | Entrada | Escritura en caché (5 min, 1,25×) | Leído de caché | Salida |
+|---|---|---|---|---|
+| Opus 5.5 | $4 | $5 | $0,20 | $20 |
+| Haiku 5.5 | $0,10 | $0,125 | $0,01 | $0,50 |
+
+Los precios de Haiku 5.5 valen para prompts de hasta 100.000 tokens; por encima suben. El comentario de `tokens.py` fecha estas mismas tarifas el 2026-11-09; los valores coinciden.
+
+## La regla
+
+Para tareas así, entre Opus low y Opus medium no hay diferencia (~US$ 0.30 frente a ~US$ 0.40, del mismo tamaño que el ruido entre la corrida A y la S2, ~US$ 0.40 frente a ~US$ 0.46). Haiku low costó 15 veces menos y salió igual, así que lo uso y reviso las ⚠️. Para lo que no se parezca a esta tarea, Opus medium.

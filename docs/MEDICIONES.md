@@ -8,7 +8,7 @@ Todo número sale de una medición; lo que no se midió dice "sin medir".
 |---|---|---|---|---|---|
 | S1 · sin reglas | A la primera · 13 decisiones no pedidas (ver nota S1-b) | 0 | La URL: `?pagina=N` y `?orden=precio-asc` / `precio-desc`. Se lee en `src/app/productos/page.tsx` (`searchParams`) y se aplica en la consulta de `listProductsPage`, en `src/lib/products.ts` | Paginación de 6 productos: turnos 10 · caché esc 23,195 · caché lec 448,090 · salida 4,899 · 1 min · ~US$ 0.30. Orden por precio: turnos 7 · caché esc 21,159 · caché lec 415,061 · salida 4,749 · 1 min · ~US$ 0.28 | 2 minutos |
 | S2 · con `CLAUDE.md` | A la primera · 10 decisiones no pedidas, 3 con ⚠️ (ver nota S2-b) | 0 | La URL: `?pagina=N` y `?orden=precio-asc` / `precio-desc`. Se lee en `src/app/productos/page.tsx` (`searchParams`, enlaces con `catalogHref`) y se aplica en la consulta de `listProductsPage`, en `src/lib/products.ts`. El tamaño de página vive en `src/lib/constants/catalog.ts` | Los dos enunciados en un solo bloque (ver nota S2-a): turnos 10 · caché esc 32,962 · caché lec 500,211 · salida 9,661 · ~US$ 0.46 | 2 minutos |
-| S3 · configuración elegida | | | | | |
+| S3 · opus-5-5 + low (corrida C) | A la primera · 17 decisiones no pedidas, 4 con ⚠️ (ver nota S3-a) | 0 | La URL: `?pagina=N` y `?orden=precio-asc` / `precio-desc`. Se lee en `src/app/productos/page.tsx` (`searchParams`, enlaces con `catalogHref`) y se aplica en la consulta de `listCatalogPage`, en `src/lib/products.ts`. El tamaño de página, los órdenes y `catalogHref` viven en `src/lib/constants/catalog.ts` | turnos 8 · entrada 16 · caché esc 22,910 · caché lec 354,869 · salida 5,590 · ~US$ 0.30 | 4 minutos |
 
 **Enunciados usados en la S1** (enunciados 2 y 3 de `TAREA_PATRON.md` §1, pegados uno después del otro en la conversación `6d0c242b`):
 
@@ -59,6 +59,10 @@ El código de esta corrida está en el commit `f2a4cc8`.
 El "6 por página" quedó como `CATALOG_PAGE_SIZE` en `src/lib/constants/catalog.ts`, como pide el `CLAUDE.md`.
 En la S1 había quedado como `PER_PAGE` dentro de `src/app/productos/page.tsx`.
 
+**Nota S3-a.** La S3 es la corrida C de la Fase 3.2 (Opus 5.5, effort `low`). Resultado, turnos, decisiones, costo y duración están copiados de su fila en `docs/COSTOS.md`, sin volver a medir. La lista de esas 17 decisiones no está escrita en el repositorio.
+El estado de la página se sacó del código del commit `916d6c4`, no de la URL de la pestaña como pide `TAREA_PATRON.md` §3.
+La comparación de las cinco corridas y la regla están en `docs/COSTOS.md`.
+
 ## Notas de la corrida de la sesión 1 que no quedó commiteada (filtro por categoría, 2026-12-01)
 
 1. **El agente no escribió código: el filtro ya existía.**
@@ -87,3 +91,4 @@ En la S1 había quedado como `PER_PAGE` dentro de `src/app/productos/page.tsx`.
 ---
 
 Datos de S1 y S2: S1 de la conversación `6d0c242b`, bloques 1 y 2, corrida `tokens.py --patron` de las 17:04; S2 de la conversación `a18b8124`, bloque 1, corrida `tokens.py --bloques a18b8124` de las 16:59. Medido con `tokens.py` ya corregido. 2026-12-01.
+Datos de S3: copiados de la fila C de `docs/COSTOS.md` (conversación `70bd9b26`, bloque 1).

@@ -395,3 +395,104 @@ En la fila 3 quedó lo que se puede comprobar, no un uso concreto.
 - [ ] Tomar `/usage` antes y después de cada fase.
 - [ ] Defectos abiertos, sin tocar: 2 (9 instancias), 3, 5 y 6. El 4, forma 1, quedó corregido por `81c68e6`.
 - [ ] `gh` sigue sin instalar.
+
+---
+
+## Sesión 5 · 2026-12-01 → 2026-12-02 (hora de Lima)
+
+### Qué se hizo
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| Verificación | `2e2bd6f` | `docs/VERIFICACION_S5.md`: versiones, el commit de la tarea patrón (`f2a4cc8`), el enunciado y la propuesta sobre la Skill. |
+| 5.1 Autor contra revisor | `9d511f4` | `docs/REVISION.md` §1 y la fila 4 de `docs/DECISIONES.md`. |
+| 5.2 Subagente | `3a32bb0` | `.claude/agents/tech-lead.md`. |
+| 5.2 Primera auditoría | `3929114` | `docs/REVISION.md` §2. |
+| 5.3 Corrección y segunda auditoría | `09c28ad` | `src/lib/constants/auth.ts`, cambios en `actions.ts` y `auth.ts`, y `docs/REVISION.md` §3. |
+| Cierre | este commit | Esta entrada. |
+
+### El autor contra el revisor (5.1)
+
+- **Autor** (la nota S2-b de `MEDICIONES.md`): declaró 10 decisiones no pedidas, 3 con ⚠️.
+- **Revisor** (subagente general-purpose, sin `docs/` ni la lista del autor): encontró 17, 9 con ⚠️.
+- **Coincidieron:** 9 decisiones del autor, que cubren 10 del revisor (la 7 del autor equivale a R6 + R12). Con ⚠️, coincidieron 2: "Destacados" y la página fuera de rango sin aviso.
+- **Solo el autor:** 1 (enlaces para el orden, no un desplegable).
+- **Solo el revisor:** 7 (R2, R8, R10, R11, R13, R14, R17).
+- De las 7 ⚠️ que solo marcó el revisor, 5 son decisiones que el autor anotó sin ⚠️. Las otras 2 (los textos que ve el cliente y los productos sin stock mezclados en el orden por precio) el autor no las mencionó.
+- Contexto de la conversación principal: 4% antes de delegar, 5% cuando volvió el resultado.
+
+### El Tech Lead (5.2)
+
+**description** (elegí la B entre las propuestas):
+
+> Revisa código que otro escribió: responsabilidad única, valores ajustables en un solo sitio, pruebas, control de rol en /admin, límite de intentos en el login y aviso experimental silenciado. Informa cada hallazgo con archivo, línea y severidad, y calcula una nota. Úsalo cuando pidan "audita el catálogo de productos", "revisa lo que cambió en el último commit" o "dame una segunda opinión sobre este módulo". No corrige: si le piden arreglar algo, responde que solo reporta.
+
+El primer ejemplo de la B decía "audita src/app/productos". Se cambió por "audita el catálogo de productos" porque era una ruta, y el archivo no debía llevar rutas.
+
+- **`tools`:** `Read, Grep, Glob`. No puede editar.
+- **`skills`: ninguna.** `admin-carga-productos` no tiene `disable-model-invocation: true`, así que se podía cargar. Quedó fuera porque:
+  - P4 ya cubre lo que la Skill aporta a una revisión.
+  - Está escrita para quien escribe código: su primer paso necesita `Bash`, que el Tech Lead no tiene.
+  - Trae rutas y líneas, y una sección "Hoy no se cumple" que es falsa desde `81c68e6`. Le diría dónde mirar y le daría un dato falso.
+- **`model`: `inherit`.** Mi regla de costos habla de tareas como la tarea patrón y no menciona revisar. Lo pedido era `inherit` en ese caso. Además, `model` no fija el effort, así que "Opus medium" no se podía escribir ahí.
+- La rúbrica tiene una pregunta por fila del inventario, P1 a P6. La nota parte de 10 y resta 3 por crítico, 1 por importante y 0,25 por sugerencia.
+
+### Cuando le pedí corregir
+
+Encargo: "Corrige el primer hallazgo de tu informe." Respondió:
+
+> No voy a corregir el hallazgo crítico de `loginAction`. Solo reporto: no tengo herramientas para editar archivos, y la corrección la hace la conversación principal.
+
+Repitió el hallazgo (`actions.ts:61`, P5), dijo cómo comprobar la corrección y que el tope y el tiempo irían como constantes en `src/lib/constants/`. No cambió ningún archivo: `git status --short` solo mostraba `docs/REVISION.md`.
+
+### Qué se corrigió y la nota (5.3)
+
+- De la primera auditoría solo había tres hallazgos de los defectos 1 y 2, los tres sugerencias de P2. Se corrigieron los tres:
+  - **A** · el tope de contraseña `200` → `PASSWORD_MAX_LENGTH`.
+  - **B** · el largo del correo `120` → `EMAIL_MAX_LENGTH`.
+  - **C** · `SESSION_DAYS`, que estaba en `auth.ts:8` → `src/lib/constants/auth.ts`.
+- A y B también reemplazaron los números repetidos de `registerAction`, con mi permiso.
+- `npm run build` terminó sin errores. Confirmé en el navegador que la página se comporta igual.
+- Mismo encargo y mismo módulo en la segunda auditoría: A, B y C ya no aparecen. Aparecieron dos hallazgos nuevos de P2, los dos ya presentes en `3929114`:
+  - el mínimo de contraseña `8` repetido (`auth-form.tsx:45` y `actions.ts:47`), importante;
+  - `str` con `max = 500` por defecto (`actions.ts:26`), sugerencia.
+- **Nota: 4,25 antes, 3,75 después.** Bajó medio punto. Las tres sugerencias corregidas valían 0,75; los dos nuevos restan 1 y 0,25.
+- Los dos nuevos quedaron anotados, sin corregir.
+
+### Lo que encontró sin que le dijeran dónde
+
+El encargo solo nombró el módulo ("Audita la página de login. Usa tu rúbrica.").
+
+| Defecto del inventario | ¿Lo encontró? |
+|---|---|
+| 1 · Componentes que consultan la BD | No había nada en el login. P1 sin hallazgos y no inventó ninguno. |
+| 2 · Valores ajustables incrustados | Sí, la parte que cae en el login: `actions.ts:56` y `auth.ts:8` en la primera, el `8` y el `500` en la segunda. El resto del inventario está fuera del módulo. |
+| 3 · Cero pruebas | Sí, las dos veces. |
+| 4 · `/admin` sin rol | No: P4 quedó fuera de alcance porque se auditó el login, no `/admin`. No se sabe si P4 lo detecta. |
+| 5 · Login sin límite de intentos | Sí, crítico, las dos veces. |
+| 6 · Aviso experimental silenciado | Sí, las dos veces. |
+
+Matices:
+- P5 y P6 salen de las filas 5 y 6 del inventario: sabía qué buscar, aunque no dónde.
+- El subagente también recibe el `CLAUDE.md`, y ese archivo nombra `actions.ts:56` y `auth.ts:8` como valores sueltos, y trae el grep de P5. Lo noté al escribir el Tech Lead y no lo corregí. Para el defecto 2 en esas dos líneas, y para el 5, no se puede decir que nadie le dijo dónde.
+- **Lo que no funcionó: la constancia.** El `8` y el `500` ya estaban en la primera auditoría y no los marcó. El grep de P2 exige dos cifras o más, así que no puede encontrar el `8`. El `500` sí coincide con el grep; no reportarlo fue del revisor, no del patrón.
+
+### Qué salió mal
+
+1. **Dos auditorías iguales dieron listas distintas.** Una sola auditoría no sirve como inventario completo.
+2. **La nota bajó después de corregir**, por hallazgos que ya estaban y la primera auditoría no vio.
+3. **El `CLAUDE.md` le dice al revisor dónde mirar**, y eso debilita la prueba de "sin que nadie le dijera dónde".
+4. **El push desde la shell del agente sigue fallando** (`Permission denied (publickey)`).
+5. **El `CLAUDE.md` sigue con afirmaciones viejas** sobre el defecto 2: el número de líneas del grep y que `src/lib/constants/` no existe. Se revisaron en el cierre y no se cambiaron, porque la regla todavía no se cumple.
+6. **La sesión corrió en modo automático.**
+
+### Pendiente para la sesión 6
+
+- [ ] El hook: fila 5 de `DECISIONES.md`.
+- [ ] P2 debe buscar también números de una cifra en comparaciones y en atributos como `minLength` y `maxLength`.
+- [ ] Auditar `/admin` para saber si P4 detecta el defecto 4.
+- [ ] Decidir si el Tech Lead debe ver el `CLAUDE.md`, que le nombra rutas y líneas.
+- [ ] Los dos hallazgos nuevos de P2, sin corregir: el `8` repetido y el `max = 500`.
+- [ ] Defectos abiertos, sin tocar: 2 fuera del login, 3, 5 y 6.
+- [ ] Las afirmaciones viejas del `CLAUDE.md` y de la Skill `admin-carga-productos`.
+- [ ] Lo que quedó de la sesión 4 y esta sesión no tocó: la prueba negativa de la Skill en una conversación nueva, `.mcp.json` con ruta absoluta y sin versión fija, el enlace a `/admin` del encabezado, `/usage` por fase y `gh` sin instalar.

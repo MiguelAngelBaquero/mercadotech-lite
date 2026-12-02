@@ -27,11 +27,7 @@ function plain<T>(row: unknown): T {
 // Todas las lecturas llaman a connection(): así no se congelan en el build
 // y el stock que ve el cliente siempre es el actual.
 
-export async function listProducts(opts: {
-  q?: string;
-  category?: string;
-} = {}): Promise<Product[]> {
-  await connection();
+function productFilter(opts: { q?: string; category?: string }) {
   const where: string[] = [];
   const args: string[] = [];
   if (opts.category) {
@@ -43,10 +39,43 @@ export async function listProducts(opts: {
     const like = `%${opts.q}%`;
     args.push(like, like, like);
   }
-  const sql = `SELECT ${COLUMNS} FROM products ${
-    where.length ? "WHERE " + where.join(" AND ") : ""
-  } ORDER BY featured DESC, created_at DESC, id DESC`;
+  return { clause: where.length ? "WHERE " + where.join(" AND ") : "", args };
+}
+
+const DEFAULT_ORDER = "featured DESC, created_at DESC, id DESC";
+const ORDER_BY: Record<string, string> = {
+  "precio-asc": "price_cents ASC, id ASC",
+  "precio-desc": "price_cents DESC, id DESC",
+};
+
+export async function listProducts(opts: {
+  q?: string;
+  category?: string;
+} = {}): Promise<Product[]> {
+  await connection();
+  const { clause, args } = productFilter(opts);
+  const sql = `SELECT ${COLUMNS} FROM products ${clause} ORDER BY ${DEFAULT_ORDER}`;
   return getDb().prepare(sql).all(...args).map((r) => plain<Product>(r));
+}
+
+// Una página del catálogo, más el total de coincidencias para la paginación.
+export async function listCatalogPage(opts: {
+  q?: string;
+  category?: string;
+  sort?: string;
+  page: number;
+  pageSize: number;
+}): Promise<{ products: Product[]; total: number }> {
+  await connection();
+  const { clause, args } = productFilter(opts);
+  const db = getDb();
+  const { n } = db.prepare(`SELECT COUNT(*) AS n FROM products ${clause}`).get(...args) as { n: number };
+  const order = (opts.sort && ORDER_BY[opts.sort]) || DEFAULT_ORDER;
+  const products = db
+    .prepare(`SELECT ${COLUMNS} FROM products ${clause} ORDER BY ${order} LIMIT ? OFFSET ?`)
+    .all(...args, opts.pageSize, (opts.page - 1) * opts.pageSize)
+    .map((r) => plain<Product>(r));
+  return { products, total: Number(n) };
 }
 
 export async function listFeatured(limit = 4): Promise<Product[]> {

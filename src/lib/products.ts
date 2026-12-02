@@ -1,7 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
-import { PAGE_SIZE, type CatalogSortId } from "./constants/catalog";
 
 export type Product = {
   id: number;
@@ -48,47 +47,6 @@ export async function listProducts(opts: {
     where.length ? "WHERE " + where.join(" AND ") : ""
   } ORDER BY featured DESC, created_at DESC, id DESC`;
   return getDb().prepare(sql).all(...args).map((r) => plain<Product>(r));
-}
-
-const ORDER_BY: Record<CatalogSortId, string> = {
-  destacados: "featured DESC, created_at DESC, id DESC",
-  "precio-asc": "price_cents ASC, id ASC",
-  "precio-desc": "price_cents DESC, id DESC",
-};
-
-/** Catálogo paginado: devuelve la página pedida y el total de coincidencias. */
-export async function listCatalog(opts: {
-  q: string;
-  category: string;
-  sort: CatalogSortId;
-  page: number;
-}): Promise<{ products: Product[]; total: number; page: number; totalPages: number }> {
-  await connection();
-  const where: string[] = [];
-  const args: (string | number)[] = [];
-  if (opts.category) {
-    where.push("category = ?");
-    args.push(opts.category);
-  }
-  if (opts.q) {
-    where.push("(name LIKE ? OR brand LIKE ? OR description LIKE ?)");
-    const like = `%${opts.q}%`;
-    args.push(like, like, like);
-  }
-  const whereSql = where.length ? "WHERE " + where.join(" AND ") : "";
-  const db = getDb();
-  const total = Number(
-    (db.prepare(`SELECT COUNT(*) AS n FROM products ${whereSql}`).get(...args) as { n: number }).n,
-  );
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(Math.max(1, opts.page), totalPages);
-  const offset = (page - 1) * PAGE_SIZE;
-  const rows = db
-    .prepare(
-      `SELECT ${COLUMNS} FROM products ${whereSql} ORDER BY ${ORDER_BY[opts.sort]} LIMIT ? OFFSET ?`,
-    )
-    .all(...args, PAGE_SIZE, offset);
-  return { products: rows.map((r) => plain<Product>(r)), total, page, totalPages };
 }
 
 export async function listFeatured(limit = 4): Promise<Product[]> {

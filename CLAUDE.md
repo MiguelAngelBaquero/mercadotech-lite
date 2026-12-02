@@ -6,7 +6,9 @@ Tienda de práctica del curso. Cada regla sale de una fila del inventario de da�
 ## Comandos
 - `npm run dev` · `npm run build` · `npm run start` · `npm run lint`
 - `npm run db:reset`: borra la base local.
-- Pruebas: todavía no hay, y no hay script `test` (`npm test` → `Missing script: "test"`). No digas que las pruebas pasaron.
+- Pruebas: `npm test` (Vitest, `*.test.ts` junto a su módulo). Tiene que pasar antes de dar algo por terminado;
+  el hook `Stop` (`.claude/hooks/exigir-pruebas.js`) lo exige. No digas que pasaron sin haberlo corrido.
+  Verificación: `npm test` debe terminar con `Tests  N passed (N)` y sin `failed`. Hoy: 3 de 3.
 
 ## Reglas de arquitectura
 - Ningún valor ajustable se escribe como número suelto en el código que lo usa. Hoy están sueltos en

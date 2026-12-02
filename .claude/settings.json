@@ -8,7 +8,9 @@
       "Bash(npm run build)",
       "PowerShell(npm run build)",
       "Bash(npm run lint)",
-      "PowerShell(npm run lint)"
+      "PowerShell(npm run lint)",
+      "Bash(npm test)",
+      "PowerShell(npm test)"
     ],
     "ask": [
       "Bash(npm install)",
@@ -43,6 +45,13 @@
         "matcher": "Bash|PowerShell|Read|Grep|Glob",
         "hooks": [
           { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-peligroso.js\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/exigir-pruebas.js\"" }
         ]
       }
     ]

@@ -42,3 +42,15 @@ Además, si recibe un evento que no puede leer, bloquea: un hook roto no abre la
 * Un comando que borra o descarta por otro camino: un script, `node -e "…"`, `find -delete`, o cualquier programa que no esté en su lista.
 * Busca texto, así que también frena un comando que solo *menciona* esas palabras, como un `echo` o un `cat >>` cuyo texto diga `git reset --hard`. Por eso los archivos se escriben con la herramienta de edición, no con la consola (decisión 21).
 * Lo destructivo de verdad lo corre la persona en su terminal, que el hook no vigila.
+
+## Deshacer
+
+**Qué deshace `/rewind`.** Lo que el agente cambió con su herramienta de edición (`Edit`, `Write`) en esta sesión. Al elegir "restaurar el código", el archivo vuelve a como estaba en ese punto. Los checkpoints duran unos 30 días y se guardan los últimos 100 de la sesión.
+
+**Qué no deshace.** Un archivo que cambió por un comando de consola (`Bash` o `PowerShell`), lo que escribió un subagente y lo que editaste tú a mano. Tampoco lo que salió de la máquina, como un `git push`. Para esos casos, git: `git diff` muestra el cambio y `git restore <archivo>` lo descarta. Lo corres tú en tu terminal, porque el hook de la 6.2 no deja que lo corra el agente. Probado: `/rewind` deshizo una edición del agente y no vio un cambio hecho por la consola, que se deshizo con `git restore`.
+
+**Qué no frenan las reglas `deny`.** Un `deny` de `Edit` frena la herramienta de edición, las redirecciones de `Bash` (`>`, `>>`) y lo que escribe `PowerShell` (`Add-Content`, `>>`). No frena un programa que escribe el archivo por dentro, como `node -e "require('fs').writeFileSync(…)"`, un script o cualquier otro intérprete: para Claude Code eso es solo un comando, no una escritura (decisión 4). Si pasa, se ve en `git diff` y se deshace con `git restore`.
+
+**Sandbox en este sistema.** Este equipo es Windows 11 nativo (Git Bash, sin WSL). Aquí el sandbox no está disponible: Claude Code lo construye sobre el aislamiento del propio sistema (Seatbelt en macOS, `bubblewrap` y `socat` en Linux y WSL2), y Windows nativo no tiene uno que use. Los comandos de `Bash` y `PowerShell` corren sin aislar, con los permisos de tu usuario. La red de hoy no depende del sandbox: la sostienen los `deny`/`ask`, el hook de la 6.2, el hook `Stop` y git. Quien trabaje en macOS, Linux o WSL2 puede activarlo con `/sandbox`, como paso opcional.
+
+**La red la cambia la persona.** Desde la 6.4, `Edit(./.claude/settings.json)` y `Edit(./.claude/hooks/**)` están en `deny`: el agente ya no puede quitar las reglas que lo frenan. Si hace falta cambiar un permiso o un hook, lo edita la persona, a mano.

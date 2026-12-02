@@ -36,7 +36,9 @@
     "deny": [
       "Edit(./docs/00-ANTES.md)",
       "Edit(./docs/MEDICIONES.md)",
-      "Read(./.env*)"
+      "Read(./.env*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/hooks/**)"
     ]
   },
   "hooks": {

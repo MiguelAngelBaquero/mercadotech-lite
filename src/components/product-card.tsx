@@ -56,15 +56,9 @@ export function ProductCard({ product }: { product: Product }) {
   );
 }
 
-export function ProductGridSkeleton({
-  count = 8,
-  className = "lg:grid-cols-4",
-}: {
-  count?: number;
-  className?: string;
-}) {
+export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className={`grid grid-cols-2 gap-3 sm:gap-5 ${className}`}>
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="card overflow-hidden">
           <div className="aspect-[4/3] animate-pulse bg-slate-200" />

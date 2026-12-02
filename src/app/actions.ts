@@ -7,11 +7,12 @@ import {
   endSession,
   findUserByEmail,
   getCurrentUser,
+  isAdmin,
   startSession,
   verifyPassword,
 } from "@/lib/auth";
 import { OrderError, placeOrder, type CartLine } from "@/lib/orders";
-import { createProduct } from "@/lib/products";
+import { createProduct, deleteProduct } from "@/lib/products";
 import { CATEGORIES } from "@/lib/format";
 
 export type FormState = {
@@ -124,9 +125,9 @@ export async function checkoutAction(_: FormState, fd: FormData): Promise<FormSt
 // ---- Administración ---------------------------------------------------------
 
 export async function createProductAction(_: FormState, fd: FormData): Promise<FormState> {
-  // Por ahora cualquier usuario con sesión puede cargar productos (sin roles).
   const user = await getCurrentUser();
   if (!user) return { error: "Inicia sesión para cargar productos." };
+  if (!isAdmin(user)) return { error: "Solo un administrador puede cargar productos." };
 
   const name = str(fd, "name", 120);
   const brand = str(fd, "brand", 60);
@@ -161,4 +162,22 @@ export async function createProductAction(_: FormState, fd: FormData): Promise<F
   });
   revalidatePath("/", "layout");
   return { ok: true, message: `«${product.name}» se publicó en el catálogo.` };
+}
+
+export async function deleteProductAction(_: FormState, fd: FormData): Promise<FormState> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Inicia sesión para borrar productos." };
+  if (!isAdmin(user)) return { error: "Solo un administrador puede borrar productos." };
+
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || id < 1) return { error: "Producto no válido." };
+
+  const result = deleteProduct(id);
+  if (result === "tiene-pedidos") {
+    return { error: "No se puede borrar: ya aparece en pedidos. Deja su stock en 0 para retirarlo." };
+  }
+  if (result === "no-existe") return { error: "Ese producto ya no existe." };
+
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

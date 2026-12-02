@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   name          TEXT NOT NULL,
   email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL DEFAULT 'cliente' CHECK (role IN ('cliente', 'admin')),
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -62,6 +63,17 @@ CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_items_order ON order_items(order_id);
 `;
 
+// Bases creadas antes de que existiera la columna `role`: se la agrega sin
+// borrar datos. Todas las cuentas quedan como 'cliente'.
+function migrate(db: DatabaseSync) {
+  const cols = db.prepare("PRAGMA table_info(users)").all() as { name: string }[];
+  if (!cols.some((c) => c.name === "role")) {
+    db.exec(
+      "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'cliente' CHECK (role IN ('cliente', 'admin'))",
+    );
+  }
+}
+
 function open(): DatabaseSync {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const db = new DatabaseSync(DB_PATH);
@@ -69,6 +81,7 @@ function open(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec("PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);
+  migrate(db);
 
   // Siembra dentro de una transacción exclusiva: si dos procesos arrancan a
   // la vez (p. ej. durante el build), solo uno inserta los productos.

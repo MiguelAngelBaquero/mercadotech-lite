@@ -7,7 +7,13 @@ import { getDb } from "./db";
 const COOKIE = "mt_session";
 const SESSION_DAYS = 30;
 
-export type User = { id: number; name: string; email: string };
+export type Role = "cliente" | "admin";
+export type User = { id: number; name: string; email: string; role: Role };
+
+/** Solo una cuenta con rol de administrador entra a /admin y cambia productos. */
+export function isAdmin(user: User | null): user is User {
+  return user?.role === "admin";
+}
 
 // ---- Contraseñas (scrypt con sal aleatoria) --------------------------------
 
@@ -64,19 +70,19 @@ export async function getCurrentUser(): Promise<User | null> {
   if (!token) return null;
   const row = getDb()
     .prepare(
-      `SELECT u.id, u.name, u.email FROM sessions s
+      `SELECT u.id, u.name, u.email, u.role FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > datetime('now')`,
     )
     .get(hashToken(token)) as User | undefined;
-  return row ? { id: row.id, name: row.name, email: row.email } : null;
+  return row ? { id: row.id, name: row.name, email: row.email, role: row.role } : null;
 }
 
 // ---- Usuarios ---------------------------------------------------------------
 
 export function findUserByEmail(email: string) {
   return getDb()
-    .prepare("SELECT id, name, email, password_hash FROM users WHERE email = ?")
+    .prepare("SELECT id, name, email, role, password_hash FROM users WHERE email = ?")
     .get(email) as (User & { password_hash: string }) | undefined;
 }
 

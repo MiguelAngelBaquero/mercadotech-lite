@@ -2,10 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isAdmin } from "@/lib/auth";
 import { listProducts } from "@/lib/products";
 import { categoryLabel, formatPrice } from "@/lib/format";
 import { ProductForm } from "./product-form";
+import { DeleteProductButton } from "./delete-product-button";
 
 export const metadata: Metadata = { title: "Cargar productos" };
 
@@ -24,6 +25,13 @@ export default function AdminPage() {
 async function Admin() {
   const user = await getCurrentUser();
   if (!user) redirect("/ingresar?next=/admin");
+  if (!isAdmin(user)) {
+    return (
+      <p role="alert" className="mt-6 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        Esta sección es solo para administradores.
+      </p>
+    );
+  }
   const products = await listProducts();
 
   return (
@@ -42,6 +50,7 @@ async function Admin() {
                 <th className="px-5 py-3 font-medium">Categoría</th>
                 <th className="px-5 py-3 text-right font-medium">Precio</th>
                 <th className="px-5 py-3 text-right font-medium">Stock</th>
+                <th className="px-5 py-3 font-medium"><span className="sr-only">Acciones</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -61,6 +70,9 @@ async function Admin() {
                     }`}
                   >
                     {p.stock}
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    <DeleteProductButton id={p.id} name={p.name} />
                   </td>
                 </tr>
               ))}

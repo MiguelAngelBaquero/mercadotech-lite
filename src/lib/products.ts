@@ -145,3 +145,16 @@ export function createProduct(input: {
     );
   return plain<Product>(row);
 }
+
+/**
+ * Borra un producto. Si ya aparece en algún pedido no se borra: el historial
+ * de pedidos lo referencia (order_items.product_id) y debe seguir intacto.
+ */
+export function deleteProduct(id: number): "borrado" | "no-existe" | "tiene-pedidos" {
+  const db = getDb();
+  if (db.prepare("SELECT 1 FROM order_items WHERE product_id = ? LIMIT 1").get(id)) {
+    return "tiene-pedidos";
+  }
+  const { changes } = db.prepare("DELETE FROM products WHERE id = ?").run(id);
+  return Number(changes) > 0 ? "borrado" : "no-existe";
+}

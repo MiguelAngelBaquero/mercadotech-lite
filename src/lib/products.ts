@@ -1,7 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
-import type { CatalogSort } from "./catalog";
 
 export type Product = {
   id: number;
@@ -25,57 +24,29 @@ function plain<T>(row: unknown): T {
   return { ...(row as object) } as T;
 }
 
-// SQL de cada orden del catálogo. Todos terminan en id para que el orden sea
-// total: con precios repetidos, LIMIT/OFFSET no repite ni salta productos.
-const ORDER_BY: Record<CatalogSort, string> = {
-  "": "featured DESC, created_at DESC, id DESC",
-  "precio-asc": "price_cents ASC, id ASC",
-  "precio-desc": "price_cents DESC, id DESC",
-};
-
-type ProductFilters = { q?: string; category?: string };
-
-// Filtros que comparten el listado y el conteo.
-function filterSql(opts: ProductFilters): { where: string; args: string[] } {
-  const clauses: string[] = [];
-  const args: string[] = [];
-  if (opts.category) {
-    clauses.push("category = ?");
-    args.push(opts.category);
-  }
-  if (opts.q) {
-    clauses.push("(name LIKE ? OR brand LIKE ? OR description LIKE ?)");
-    const like = `%${opts.q}%`;
-    args.push(like, like, like);
-  }
-  return { where: clauses.length ? "WHERE " + clauses.join(" AND ") : "", args };
-}
-
 // Todas las lecturas llaman a connection(): así no se congelan en el build
 // y el stock que ve el cliente siempre es el actual.
 
-/** Sin limit devuelve todos los productos que pasan los filtros. */
-export async function listProducts(
-  opts: ProductFilters & { sort?: CatalogSort; limit?: number; offset?: number } = {},
-): Promise<Product[]> {
+export async function listProducts(opts: {
+  q?: string;
+  category?: string;
+} = {}): Promise<Product[]> {
   await connection();
-  const { where, args } = filterSql(opts);
-  let sql = `SELECT ${COLUMNS} FROM products ${where} ORDER BY ${ORDER_BY[opts.sort ?? ""]}`;
-  const params: (string | number)[] = [...args];
-  if (opts.limit !== undefined) {
-    sql += " LIMIT ? OFFSET ?";
-    params.push(opts.limit, opts.offset ?? 0);
+  const where: string[] = [];
+  const args: string[] = [];
+  if (opts.category) {
+    where.push("category = ?");
+    args.push(opts.category);
   }
-  return getDb().prepare(sql).all(...params).map((r) => plain<Product>(r));
-}
-
-export async function countProducts(opts: ProductFilters = {}): Promise<number> {
-  await connection();
-  const { where, args } = filterSql(opts);
-  const { n } = getDb()
-    .prepare(`SELECT COUNT(*) AS n FROM products ${where}`)
-    .get(...args) as { n: number };
-  return n;
+  if (opts.q) {
+    where.push("(name LIKE ? OR brand LIKE ? OR description LIKE ?)");
+    const like = `%${opts.q}%`;
+    args.push(like, like, like);
+  }
+  const sql = `SELECT ${COLUMNS} FROM products ${
+    where.length ? "WHERE " + where.join(" AND ") : ""
+  } ORDER BY featured DESC, created_at DESC, id DESC`;
+  return getDb().prepare(sql).all(...args).map((r) => plain<Product>(r));
 }
 
 export async function listFeatured(limit = 4): Promise<Product[]> {

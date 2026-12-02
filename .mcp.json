@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "conversaciones": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "--read-only",
+        "C:\\Users\\migue\\.claude\\projects\\c--mercadotech"
+      ],
+      "env": {}
+    }
+  }
+}

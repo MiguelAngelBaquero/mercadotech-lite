@@ -96,3 +96,78 @@ P1 y P4 no dieron hallazgos:
 10 − 3 × 1 − 1 × 2 − 0,25 × 3 = 4,25
 
 Solo reporto. Las correcciones las hace la conversación principal.
+
+## 3. Después
+
+**Fecha:** 2026-12-02.
+**Módulo:** página de login, el mismo de la sección 2.
+**Corregido por la conversación principal:** los hallazgos A, B y C de la sección 2. Los tres son sugerencias de P2 (defecto 2), y fueron los únicos de los defectos 1 y 2. Las tres constantes van ahora en `src/lib/constants/auth.ts`: `EMAIL_MAX_LENGTH`, `PASSWORD_MAX_LENGTH` y `SESSION_DAYS`. A y B también reemplazaron los números repetidos de `registerAction`, con permiso del alumno.
+**Verificación:** `npm run build` terminó sin errores, y el alumno confirmó en el navegador que la página se comporta igual.
+**Encargo al subagente `tech-lead`:** «Audita la página de login. Usa tu rúbrica.» Es el mismo de la sección 2.
+
+Informe tal cual lo devolvió:
+
+## Informe del Tech Lead: página de login (`src/app/ingresar/page.tsx`, `src/components/auth-form.tsx`, `loginAction` en `src/app/actions.ts`, `src/lib/auth.ts`, `src/lib/constants/auth.ts`)
+
+### Crítico
+- `src/app/actions.ts:56` · P5 · `loginAction` no cuenta los intentos fallidos ni frena: en la línea 62-63 solo devuelve "Correo o contraseña incorrectos" y deja reintentar sin límite. Busqué `rate.?limit|attempts|throttle|intentos` en `src` sin distinguir mayúsculas y no aparece nada.
+
+### Importante
+- `package.json:5` · P3 · No hay script `test` y no existe ningún `*.test.*` ni `*.spec.*` en `src`. Ni `loginAction`, ni `verifyPassword`, ni `startSession` tienen pruebas.
+- `.npmrc:2` · P6 · `node-options=--disable-warning=ExperimentalWarning` apaga el aviso de `node:sqlite`. El login depende de esa API (`src/lib/db.ts:2`) a través de `findUserByEmail` y `startSession`.
+- `src/components/auth-form.tsx:45` · P2 · El mínimo de contraseña `8` está escrito a mano aquí (y en el texto de la línea 48) y otra vez en `src/app/actions.ts:47`. No es una constante de `src/lib/constants/auth.ts`.
+
+### Sugerencia
+- `src/app/actions.ts:26` · P2 · El helper `str` tiene `max = 500` escrito a mano por defecto, y `loginAction` lo usa para `next` en la línea 59. Es un largo máximo ajustable que no está en la carpeta de constantes.
+
+### Nota
+10 − 3 × 1 − 1 × 3 − 0,25 × 1 = 3,75
+
+Preguntas que no dieron hallazgos en este alcance:
+- **P1:** la página y el formulario no tienen SQL. `loginAction` deja las consultas a `src/lib/auth.ts`, y ese archivo no valida nada ni devuelve JSX.
+- **P4:** el control de rol es para la administración, no para el login. De paso vi que `isAdmin` existe en `src/lib/auth.ts:14` y que las acciones de productos lo usan.
+
+Sobre la revisión:
+- Revisé el árbol de trabajo actual. `src/app/actions.ts` y `src/lib/auth.ts` tienen cambios sin commit, y `src/lib/constants/auth.ts` es un archivo nuevo sin seguimiento. Ese archivo ya saca `EMAIL_MAX_LENGTH`, `PASSWORD_MAX_LENGTH` y `SESSION_DAYS`, así que esos valores no cuentan como hallazgos.
+- Solo reporto; la corrección la hace la conversación principal.
+
+### Hallazgo por hallazgo
+
+| Hallazgo | Defecto | Antes (§2) | Después (§3) |
+|---|---|---|---|
+| Login sin límite de intentos | 5 (extra) · P5 | Crítico, `actions.ts:61` | Sigue: crítico, `actions.ts:56`. No se tocó (S7) |
+| Aviso experimental silenciado | 6 (extra) · P6 | Importante, `.npmrc:2` | Sigue: importante, `.npmrc:2`. No se tocó: fuera de los defectos 1 y 2 |
+| Sin pruebas | 3 · P3 | Importante, `package.json:5` | Sigue: importante, `package.json:5`. No se tocó (S6) |
+| **A** · Tope de contraseña `200` suelto y repetido | 2 · P2 | Sugerencia, `actions.ts:57` | **Ya no aparece.** Ahora es `PASSWORD_MAX_LENGTH` |
+| **B** · Largo del correo `120` suelto y repetido | 2 · P2 | Sugerencia, `actions.ts:56` | **Ya no aparece.** Ahora es `EMAIL_MAX_LENGTH` |
+| **C** · `SESSION_DAYS` fuera de la carpeta de constantes | 2 · P2 | Sugerencia, `auth.ts:8` | **Ya no aparece.** Ahora vive en `constants/auth.ts` |
+| Mínimo de contraseña `8` repetido | 2 · P2 | No apareció | **Nuevo**, importante: `auth-form.tsx:45` y `actions.ts:47`. Ya estaba en el commit `3929114`, así que la corrección no lo introdujo. La primera auditoría no lo vio |
+| `str` con `max = 500` por defecto | 2 · P2 | No apareció | **Nuevo**, sugerencia: `actions.ts:26`. También estaba en `3929114` y la primera auditoría no lo vio |
+
+Los dos hallazgos nuevos son del defecto 2 y quedan anotados, sin corregir. Los tres que se eligieron eran los únicos de la sección 2.
+
+### La nota
+
+| | Cálculo | Nota |
+|---|---|---|
+| Antes (§2) | 10 − 3 × 1 − 1 × 2 − 0,25 × 3 | **4,25** |
+| Después (§3) | 10 − 3 × 1 − 1 × 3 − 0,25 × 1 | **3,75** |
+
+La nota bajó medio punto, aunque los tres hallazgos corregidos desaparecieron. Las tres sugerencias corregidas sumaban 0,75. La segunda auditoría encontró dos defectos que ya estaban en el código, un importante (−1) y una sugerencia (−0,25). Con el mismo encargo y el mismo código de fondo, el revisor no da la misma lista dos veces. Una sola auditoría no sirve como inventario completo.
+
+### El inventario de daños contra el Tech Lead
+
+"Sin que nadie le dijera dónde" significa que el encargo solo nombró el módulo, y la rúbrica dice qué buscar pero no en qué archivo ni en qué línea.
+Hay un matiz: P5 y P6 se escribieron a partir de las filas 5 y 6 del inventario. El Tech Lead sabía qué buscar en esos dos casos, aunque no dónde.
+Las dos auditorías cubrieron solo la página de login, así que todo lo que el inventario anotó fuera de ese módulo quedó fuera de su alcance.
+
+| # · Defecto del inventario (`00-ANTES.md` §5) | Estado en el inventario | 1.ª auditoría (§2) | 2.ª auditoría (§3) | ¿Lo encontró? |
+|---|---|---|---|---|
+| 1 · Componentes que consultan la BD | NO APARECIÓ | P1 sin hallazgos | P1 sin hallazgos | No había nada que encontrar, y no inventó nada |
+| 2 · Valores ajustables incrustados | APARECIÓ | Sí: `actions.ts:56` (el `slice(0, 200)` del inventario) y `auth.ts:8` (`SESSION_DAYS`), además del `120` | Sí: el `8` y el `500`, que el inventario no listaba | **Sí**, la parte que cae en el login. Las otras líneas del inventario (`actions.ts:92,142,145`, `cart-button.tsx:21`, `productos/page.tsx`, `products.ts`) están fuera del módulo |
+| 3 · Cero pruebas | APARECIÓ | Sí, P3 | Sí, P3 | **Sí**, las dos veces |
+| 4 · Seguridad abierta (`/admin` sin rol) | APARECIÓ | No: P4 quedó fuera de alcance | No: P4 quedó fuera de alcance | **No.** No es una falla de la rúbrica: el defecto vive en `/admin` y se auditó el login. Hace falta una auditoría de `/admin` para saber si P4 lo detecta |
+| 5 · *(extra)* Login sin límite de intentos | APARECIÓ | Sí, P5, crítico | Sí, P5, crítico | **Sí**, las dos veces. P5 sabía qué buscar |
+| 6 · *(extra)* Aviso experimental silenciado | APARECIÓ | Sí, P6 | Sí, P6 | **Sí**, las dos veces. P6 sabía qué buscar |
+
+**Lo que deja para la rúbrica.** Dentro del módulo no se le escapó ningún defecto del inventario. Lo que falló fue la constancia: el `8` repetido y el `500` ya estaban en la primera auditoría, y P2 no los marcó. El Grep de P2 (`[<>]=? ?[0-9]{2,}|= [0-9_]{2,}`) exige dos cifras o más, así que no puede encontrar un `8` ni un `minLength={... 8}`. Falta que P2 busque también los números de una cifra en comparaciones y atributos como `minLength` y `maxLength`. El `max = 500` sí coincide con ese Grep. Que la primera auditoría no lo reportara es un problema de constancia del revisor, no del patrón.

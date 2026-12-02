@@ -14,6 +14,7 @@ import {
 import { OrderError, placeOrder, type CartLine } from "@/lib/orders";
 import { createProduct, deleteProduct } from "@/lib/products";
 import { CATEGORIES } from "@/lib/format";
+import { EMAIL_MAX_LENGTH, PASSWORD_MAX_LENGTH } from "@/lib/constants/auth";
 
 export type FormState = {
   error?: string;
@@ -37,14 +38,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function registerAction(_: FormState, fd: FormData): Promise<FormState> {
   const name = str(fd, "name", 80);
-  const email = str(fd, "email", 120).toLowerCase();
+  const email = str(fd, "email", EMAIL_MAX_LENGTH).toLowerCase();
   const password = String(fd.get("password") ?? "");
   const next = safeNext(str(fd, "next"));
 
   if (name.length < 2) return { error: "Escribe tu nombre." };
   if (!EMAIL_RE.test(email)) return { error: "El correo no es válido." };
   if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
-  if (password.length > 200) return { error: "La contraseña es demasiado larga." };
+  if (password.length > PASSWORD_MAX_LENGTH) return { error: "La contraseña es demasiado larga." };
   if (findUserByEmail(email)) return { error: "Ya existe una cuenta con ese correo." };
 
   const userId = createUser(name, email, password);
@@ -53,8 +54,8 @@ export async function registerAction(_: FormState, fd: FormData): Promise<FormSt
 }
 
 export async function loginAction(_: FormState, fd: FormData): Promise<FormState> {
-  const email = str(fd, "email", 120).toLowerCase();
-  const password = String(fd.get("password") ?? "").slice(0, 200);
+  const email = str(fd, "email", EMAIL_MAX_LENGTH).toLowerCase();
+  const password = String(fd.get("password") ?? "").slice(0, PASSWORD_MAX_LENGTH);
   const next = safeNext(str(fd, "next"));
 
   const user = findUserByEmail(email);

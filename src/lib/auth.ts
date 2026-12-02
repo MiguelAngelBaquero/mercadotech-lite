@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import crypto from "node:crypto";
 import { getDb } from "./db";
+import { SESSION_DAYS } from "./constants/auth";
 
 const COOKIE = "mt_session";
-const SESSION_DAYS = 30;
 
 export type Role = "cliente" | "admin";
 export type User = { id: number; name: string; email: string; role: Role };

@@ -815,3 +815,67 @@ Modelos: claude-haiku-5-5, claude-opus-5-5
 La columna configuración dice con qué modelo y qué effort corrió cada bloque.
 Tarifas públicas consultadas el 2026-11-09; verifícalas si el número importa.
 
+==============================================================================
+2026-12-01 20:36  ·  tokens.py
+==============================================================================
+Proyecto: C:\mercadotech
+Conversaciones en: C:\Users\migue\.claude\projects\c--mercadotech
+
+conversación turnos   entrada   caché esc   caché lec    salida        duración     ~USD
+----------------------------------------------------------------------------------------
+4b53c02d          4         8      14,057     160,421     1,917           4 min     0.14
+13e1fac6          5        10      14,813     210,169     2,182           4 min     0.16
+719b3a0d          7        16      19,668     324,071     2,689          10 min     0.22
+b6f4a81c         37        78      88,653   3,311,167    67,965          21 min     2.47
+c1bbfaeb         20        42      80,379   1,394,346    28,591          13 min     1.25
+a6866534         10        22      38,694     532,233     7,043          10 min     0.44
+823a84bd          6        12      20,356     252,471     1,984           1 min     0.19
+df604fd6          9        18      35,248     429,983     5,408           1 min     0.37
+e024fd6f          4         8      14,048     152,164     1,713           1 min     0.13
+cf7daeb6         15        34      46,232     766,784     8,580           7 min     0.56
+f03bb3c4          8        20      21,600     364,194     6,851           6 min     0.32
+7487ec6f         13        28      36,720     702,107     8,267           4 min     0.49
+f6d07bd7         19        42      45,080   1,187,284    12,512           7 min     0.71
+88814ef6         17        40      58,518   1,177,706    18,079          22 min     0.89
+77297127         66       140     345,043   7,244,684    74,589         204 min     4.67
+7a6df53a         13        30     118,690     810,695     8,416         728 min     0.92
+44089056         11        26      28,175     538,615     7,660           5 min     0.40
+6d0c242b         29        66      64,396   1,914,461    16,374          23 min     1.03
+68b9793b         17        44      46,142   1,052,661    17,728          18 min     0.80
+692b999f          7        16      22,339     314,976     3,195          21 min     0.24
+baf4ad4d         18        42     113,868   2,295,825    17,519          13 min     1.38
+bd59cdda         22        52     223,919   1,807,871    11,982         997 min     1.72
+a18b8124         24        60      98,321   1,482,499    17,100          88 min     1.13
+456f2ab9         30        66      88,053   2,623,014    29,976          73 min     1.56
+d9739e40         18        38      51,388   1,179,894    13,832          50 min     0.77
+c8993dfe         10        24      46,975     599,931     7,792          11 min     0.51
+d1a39b68          3         6      40,618     135,743     4,446           1 min     0.32
+11f0cbe0          9        18      27,965     431,403     6,313           6 min     0.35
+c3ba0e82         25        58      52,111   1,541,123    15,292          14 min     0.87
+159bf0d0         39        82     339,112   5,245,636   106,467          94 min     4.87
+70bd9b26         18        40      32,739     936,745     9,401           7 min     0.54
+cfd6dc3b         28        62     269,158   3,562,877    93,051          16 min     3.92
+abdbbe62         31        78      52,429   1,545,215    11,069         165 min     0.79
+a38f74d4         15        30      32,138     779,827    12,014           3 min     0.02
+----------------------------------------------------------------------------------------
+TOTAL           607     1,356   2,627,645  47,008,795   657,997                    35.17
+
+Lo que hizo la caché: esos 47,008,795 tokens leídos costaron US$ 0.47.
+Sin caché, como entrada nueva, habrían costado US$ 4.70.
+
+Desglose de la conversación a38f74d4: un bloque por cada cosa que pediste.
+
+  Bloque 1 — 20:31 — "«Muestra solo 6 productos por página, con enlaces para pasar de p…"
+     configuración: haiku-5-5 · low
+     turnos 15 · entrada 30 · caché esc 32,138 · caché lec 779,827 · salida 12,014 · 3 min · US$ 0.02
+
+  Los bloques suman el total de la fila de arriba.
+  A la tabla de MEDICIONES va el bloque de tu enunciado, no la conversación entera.
+  Desglose de otra conversación: python doc_sesions/sesion3/tokens.py --bloques <conversación>
+  Desglose de todas:             python doc_sesions/sesion3/tokens.py --bloques todas
+  Solo las corridas del patrón:  python doc_sesions/sesion3/tokens.py --patron
+
+Modelos: claude-haiku-5-5, claude-opus-5-5
+La columna configuración dice con qué modelo y qué effort corrió cada bloque.
+Tarifas públicas consultadas el 2026-11-09; verifícalas si el número importa.
+

@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx tsc --noEmit *)",
+      "PowerShell(npx tsc --noEmit)",
+      "PowerShell(npx tsc --noEmit *)",
+      "Bash(npm run build)",
+      "PowerShell(npm run build)",
+      "Bash(npm run lint)",
+      "PowerShell(npm run lint)"
+    ],
+    "ask": [
+      "Bash(npm install)",
+      "Bash(npm install *)",
+      "PowerShell(npm install)",
+      "PowerShell(npm install *)",
+      "Bash(npm i)",
+      "Bash(npm i *)",
+      "Bash(npm ci)",
+      "Bash(npm ci *)",
+      "PowerShell(npm i)",
+      "PowerShell(npm i *)",
+      "PowerShell(npm ci)",
+      "PowerShell(npm ci *)",
+      "Bash(npm run db:reset)",
+      "PowerShell(npm run db:reset)",
+      "Edit(./.npmrc)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "PowerShell(git push)",
+      "PowerShell(git push *)"
+    ],
+    "deny": [
+      "Edit(./docs/00-ANTES.md)",
+      "Edit(./docs/MEDICIONES.md)",
+      "Read(./.env*)"
+    ]
+  }
+}

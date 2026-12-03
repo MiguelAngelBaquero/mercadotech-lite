@@ -4,15 +4,19 @@ import { connection } from "next/server";
 import crypto from "node:crypto";
 import { getDb } from "./db";
 import { SESSION_DAYS } from "./constants/auth";
+import { isAdminEmail } from "./admin";
 
 const COOKIE = "mt_session";
 
 export type Role = "cliente" | "admin";
 export type User = { id: number; name: string; email: string; role: Role };
 
-/** Solo una cuenta con rol de administrador entra a /admin y cambia productos. */
+/**
+ * Solo un administrador entra a /admin y cambia productos. Se decide en el
+ * servidor por ADMIN_EMAILS; la columna `role` ya no da acceso.
+ */
 export function isAdmin(user: User | null): user is User {
-  return user?.role === "admin";
+  return user !== null && isAdminEmail(user.email);
 }
 
 // ---- Contraseñas (scrypt con sal aleatoria) --------------------------------

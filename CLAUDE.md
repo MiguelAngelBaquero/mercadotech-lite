@@ -30,6 +30,14 @@ Se exige, aunque hoy no se cumpla:
   Verificación: `grep -n "sp\.\(q\|cat\|orden\|pagina\)" src/app/productos/page.tsx` debe mostrar los cuatro. Hoy muestra 2 líneas.
 
 ## Seguridad
+Se cumple:
+- Solo entra a `/admin` y crea o borra productos quien tenga su correo en `ADMIN_EMAILS` (`.env.local`,
+  correos separados por coma). Sin la variable, nadie es administrador. Lo decide `isAdminEmail`
+  (`src/lib/admin.ts`, probado en `admin.test.ts`), y lo comprueban en el servidor
+  `src/app/admin/page.tsx` y `src/app/actions.ts` mediante `isAdmin`.
+  Verificación: `grep -n "isAdmin(user)" src/app/admin/page.tsx src/app/actions.ts` debe mostrar las 3 líneas
+  (página, crear, borrar) y `grep -n "ADMIN_EMAILS" src/lib/admin.ts` debe devolver algo.
+
 Se exige, aunque hoy no se cumpla:
 - `loginAction` (`actions.ts:54`) cuenta los intentos fallidos y frena. Hoy no lo hace.
   Verificación: `grep -rniE "rate.?limit|attempts|throttle|intentos" src` debe devolver algo. Hoy devuelve vacío.

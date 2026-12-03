@@ -741,3 +741,84 @@ Conversación `bd02c28e`. Pedido: "Lee el issue 3 de mi repositorio con gh issue
 - [ ] El bug del issue #3 no tiene arreglo en el código.
 - [ ] Lo que viene de la sesión 6: casos de la regla 1b en `probar-hooks.js`, `docs/PERMISOS.md` atrasado (y ahora con tres reglas `Read(./.env…)` que se pisan), probar el bloqueo del Tech Lead en `docs/`.
 - [ ] `data/mercadotech.db` queda al alcance del agente: decidir si va una regla `deny`.
+
+---
+
+## Sesión 8 · 2026-12-03 (hora de Lima)
+
+### Qué se hizo
+
+| Fase | Commit | Resultado |
+|---|---|---|
+| Verificación | `50f53c2` (va junto con la 8.1) | `docs/VERIFICACION_S8.md`: claude 2.1.334, árbol limpio en `0582e8d`, `probar-hooks.js` lo corrí yo: 23 de 23. |
+| 8.1 Plugin | `50f53c2` | `plugin/` y `.claude-plugin/marketplace.json`: plugin `red-de-seguridad` 1.0.0 en el marketplace `mercadotech-plugins`. `docs/PLUGIN.md`. |
+| 8.2 Instalación en limpio | `f18ba49` | `docs/PLUGIN.md`, "Instalado en limpio". |
+| 8.3 Showcase | `3943d43` | `docs/SHOWCASE.md` y `README.md` al día. |
+| Cierre | este commit | Esta entrada. |
+
+### Qué entró en el plugin y qué no
+
+Criterio: ¿sirve en un proyecto que no es el mío? (`docs/PLUGIN.md`, tabla de decisión, 11 filas).
+
+| Entró | Cómo |
+|---|---|
+| Tech Lead (`plugin/agents/tech-lead.md`) | Copiado tal cual. P4 y P6 salen de esta tienda: queda anotado como sesgo. |
+| `bloquear-peligroso.js` | Versión que viaja: reconoce `<plugin>:tech-lead` y no trae la regla 1b. |
+| `exigir-pruebas.js` | Versión que viaja: sin script `test` en `package.json`, no exige nada. |
+| `probar-hooks.js` y `hooks/hooks.json` | Los del anexo, en lugar del probador y del registro de `settings.json` de este proyecto. |
+
+**No entró:** la Skill `admin-carga-productos` (cita archivos y líneas de esta app, y su `description` está atrasada), los permisos de `.claude/settings.json`, el servidor MCP `conversaciones`, los dos workflows de GitHub y el output style, que no existe.
+
+`.claude/` quedó intacta y el plugin no se instaló en este proyecto.
+
+**El probador, dos veces:** con los hooks del proyecto copiados tal cual, 25 de 27; con la versión que viaja, 27 de 27. `claude plugin validate` pasó para `./plugin` y para el marketplace. Avisó de que faltan `LICENSE` y el ícono: son requisitos del directorio público, y no se publica ahí.
+
+### Qué pasó al instalarlo en limpio
+
+En `prueba_plugin`, otro proyecto (Supabase y Postgres, con script `test`), con `--scope local`.
+
+- `claude plugin list`: `red-de-seguridad@mercadotech-plugins`, `Version: 1.0.0`, `Status: ✔ enabled`.
+- **El hook actuó en las dos consolas:** `git status --short` corrió y el reset destructivo quedó bloqueado antes de ejecutarse, en Bash y en PowerShell. El aviso dice `This hook comes from the red-de-seguridad@mercadotech-plugins plugin.`, pero el texto del script dice "del proyecto".
+- **El Tech Lead** apareció como `red-de-seguridad:tech-lead`, auditó sin editar (19 llamadas, unos 43 s) y dio nota 8,25. P4 y P6 no aplicaron. Su hallazgo más útil, una posible redirección abierta, quedó fuera de la nota: ninguna pregunta de la rúbrica lo cubre.
+- **No consta:** los comandos exactos de agregar el marketplace e instalar, si `exigir-pruebas.js` actuó, si se corrió el probador allí, ni si el Tech Lead respeta el bloqueo de `docs/` dentro del plugin.
+- **La desinstalación:** `enabledPlugins` y `extraKnownMarketplaces` quedaron vacíos en el `settings.local.json` de la carpeta de prueba, y `~/.claude/settings.json` no nombra el plugin. No se guardó una copia previa, así que no se puede decir que quedó idéntico. La caché de `~/.claude/plugins/cache/` no se revisó.
+
+### El showcase
+
+`docs/SHOWCASE.md`: cinco bloques de un minuto, cada dato con su archivo y "sin medir" donde no hay medida.
+
+- **Ensayo cronometrado: 5 min 06 seg.** Se pasó de cinco minutos. El plan B dice que en ese caso se saca el bloque 3 (el revisor); no quedó escrito si se sacó.
+
+### Tabla final del curso: los cuatro defectos del inventario
+
+Los cuatro de la lista del encargo (`docs/00-ANTES.md` §5, filas 1 a 4). Los extras 5 y 6 siguen abiertos.
+
+| # · Defecto | En la sesión 1 | Se cerró en | Se comprueba con |
+|---|---|---|---|
+| 1 · Componentes que consultan la BD | No apareció | No hubo que cerrarlo. Tampoco se escribió regla en el `CLAUDE.md` (Sesión 2) | `docs/00-ANTES.md` §5 fila 1: `grep -rn "prepare(\|db\.\(exec\|prepare\)" src --include="*.tsx"` sigue vacío; la SQL vive en `src/lib/*.ts` |
+| 2 · Valores ajustables incrustados | Apareció | **No se cerró.** Parte pasó a `src/lib/constants/` (`auth.ts`, `catalog.ts`) | El grep del `CLAUDE.md`: hoy devuelve 7 líneas (`actions.ts:94,144,147`, `cart-button.tsx:21`, `products.ts:79,95,112`) |
+| 3 · Cero pruebas | Apareció (`npm error Missing script: "test"`) | Sesión 6 (`81f1e38`), con 3 pruebas de `catalogHref`; la sesión 7 sumó 3 de `isAdminEmail`. El resto de la app sigue sin pruebas | `src/lib/catalog.test.ts` y `src/lib/admin.test.ts`: `npm test` → `Tests  6 passed (6)` |
+| 4 · Seguridad abierta (forma 1: `/admin` sin rol) | Apareció | Sesión 7 (`58dcac8`, PR #2, merge `d0d3727`) | `src/lib/admin.ts` y `src/lib/admin.test.ts`; `isAdmin(user)` en `src/app/admin/page.tsx:28` y `src/app/actions.ts:131,171`. La prueba en el navegador con dos cuentas no quedó registrada |
+
+### Qué costó
+
+- Sin medir: no corrí `tokens.py` ni `/usage` en esta sesión.
+- Dinero: S/ 0 adicional (plan Pro).
+
+### Qué salió mal
+
+1. **El ensayo pasó de cinco minutos** (5 min 06 seg).
+2. **De la instalación en limpio faltan datos:** los comandos de instalar y desinstalar, y si `exigir-pruebas.js` y el probador actuaron allí.
+3. **Las notas de la prueba quedaron con secciones sin llenar** (la Skill, el menú de `@`, las preguntas de Claude Code).
+4. **La `description` de la Skill sigue atrasada:** todavía dice "hoy no se cumple".
+5. **El push desde el agente sigue sin hacerse:** lo hago yo desde mi terminal.
+
+### Lo que queda abierto al cerrar el curso
+
+- [ ] Defectos 2, 5 y 6 (el `CLAUDE.md` tiene el grep de cada uno).
+- [ ] Probar el defecto 4 en el navegador con dos cuentas y anotarlo.
+- [ ] La `description` de la Skill `admin-carga-productos`.
+- [ ] `.mcp.json:10` y `docs/SALIDA_TOKENS.txt` siguen publicando la ruta de mi usuario.
+- [ ] El bug del issue #3 no tiene arreglo en el código.
+- [ ] `docs/PERMISOS.md` atrasado, casos de la regla 1b en `probar-hooks.js`, el bloqueo del Tech Lead en `docs/` sin ver en una conversación real, y `data/mercadotech.db` al alcance del agente.
+- [ ] Para la versión 1.1 del plugin: el texto "del proyecto" en el aviso del hook, rutas relativas en el Tech Lead, P4 y P6 en general y una pregunta general de seguridad (`docs/PLUGIN.md`, "Qué cambiaría en el plugin").

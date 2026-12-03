@@ -1,0 +1,8 @@
+{
+  "name": "red-de-seguridad",
+  "version": "1.0.0",
+  "description": "Una red de seguridad para Claude Code: un Tech Lead que revisa y no edita, un hook que frena comandos destructivos en Bash y PowerShell, y un hook que no deja terminar con las pruebas en rojo.",
+  "author": {
+    "name": "Miguel Angel Baquero"
+  }
+}

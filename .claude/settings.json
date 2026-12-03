@@ -37,6 +37,8 @@
       "Edit(./docs/00-ANTES.md)",
       "Edit(./docs/MEDICIONES.md)",
       "Read(./.env*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
       "Edit(./.claude/settings.json)",
       "Edit(./.claude/hooks/**)"
     ]
@@ -46,14 +48,20 @@
       {
         "matcher": "Bash|PowerShell|Read|Grep|Glob",
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-peligroso.js\"" }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/bloquear-peligroso.js\""
+          }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/exigir-pruebas.js\"" }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/exigir-pruebas.js\""
+          }
         ]
       }
     ]
